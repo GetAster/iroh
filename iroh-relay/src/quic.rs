@@ -481,9 +481,7 @@ mod tests {
         let cert = rcgen::generate_simple_self_signed(vec!["localhost".into()])
             .std_context("self signed")?;
         let key = PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
-        let mut server_crypto = rustls::ServerConfig::builder_with_provider(Arc::new(
-            tls::default_provider(),
-        ))
+        let mut server_crypto = rustls::ServerConfig::builder_with_provider(tls::default_provider())
         .with_safe_default_protocol_versions()
         .std_context("crypto provider")?
         .with_no_client_auth()

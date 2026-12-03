@@ -607,7 +607,7 @@ mod tests {
 
         impl Default for NoCertificateVerification {
             fn default() -> Self {
-                Self(crate::default_provider())
+                Self((*crate::default_provider()).clone())
             }
         }
 

@@ -22,7 +22,7 @@ use iroh_relay::{
         self as relay, Access, AccessControl, AcmeConfig, ClientRateLimit, ClientRequest,
         DEFAULT_CERT_RELOAD_INTERVAL, QuicConfig, reloading_resolver,
     },
-    tls::CaTlsConfig,
+    tls::{self, CaTlsConfig},
 };
 use n0_error::{AnyError, Result, StdResultExt, bail_any, ensure_any};
 use serde::{Deserialize, Serialize};
@@ -691,7 +691,7 @@ async fn main() -> Result<()> {
     // a default provider.
     // `ring` is enabled by the `tls-ring` feature, which is included in the `server` feature,
     // which is required for the main.rs binary. Therefore, this does not need any feature flags.
-    rustls::crypto::ring::default_provider()
+    (*tls::default_provider()).clone()
         .install_default()
         .expect("failed to set default crypto provider");
 
@@ -728,9 +728,7 @@ async fn main() -> Result<()> {
 }
 
 async fn load_cert_config(tls: &TlsConfig) -> Result<relay::CertConfig> {
-    let server_config = rustls::ServerConfig::builder_with_provider(std::sync::Arc::new(
-        rustls::crypto::ring::default_provider(),
-    ))
+    let server_config = rustls::ServerConfig::builder_with_provider(tls::default_provider())
     .with_safe_default_protocol_versions()
     .expect("protocols supported by ring")
     .with_no_client_auth();

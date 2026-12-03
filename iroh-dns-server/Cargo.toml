@@ -27,7 +27,7 @@ derive_more = { version = "2.0.1", features = [
 ] }
 dirs-next = "2.0.0"
 governor = "0.10"
-hickory-server = { version = "0.26.4", features = ["https-ring"] }
+hickory-server = { version = "0.26.4", features = ["https-aws-lc-rs"] }
 http = "1.0.0"
 humantime = "2.2.0"
 humantime-serde = "1.1.1"
@@ -38,7 +38,7 @@ iroh-dns = { version = "1.6.0", path = "../iroh-dns" }
 lru = "0.19.0"
 n0-mainline = "0.8"
 n0-future = "0.3"
-rcgen = "0.14"
+rcgen = { version = "0.14", default-features = false, features = ["pem"] }
 redb = "4.1.0"
 regex = "1.10.3"
 rustls = { version = "0.23.46", default-features = false }
@@ -48,7 +48,7 @@ n0-error = "1.0.0"
 strum = { version = "0.28", features = ["derive"] }
 tokio = { version = "1", features = ["full"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["logging"] }
-tokio-rustls-acme = { version = "0.11", features = ["axum"] }
+tokio-rustls-acme = { version = "0.11", default-features = false, features = ["axum"] }
 tokio-stream = "0.1.14"
 tokio-util = "0.7"
 toml = "1.0.6"
@@ -83,13 +83,14 @@ patchbay = "0.7"
 testdir = "0.10"
 
 [features]
-default = ["ring"]
-ring = ["rustls/ring", "tokio-rustls/ring"]
+default = ["aws-lc-rs"]
+ring = ["rustls/ring", "tokio-rustls/ring", "rcgen/ring"]
+aws-lc-rs = ["rustls/aws-lc-rs", "tokio-rustls/aws-lc-rs", "rcgen/aws_lc_rs"]
 
 [[bin]]
 name = "iroh-dns-server"
 path = "src/main.rs"
-required-features = ["ring"]
+required-features = ["aws-lc-rs"]
 
 [[bench]]
 name = "write"

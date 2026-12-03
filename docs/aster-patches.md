@@ -239,7 +239,7 @@ Before the current branch model, fork `main` mirrored upstream `main` and was re
 | `v1.5.0` (`ea3bbb6ab4`) | `aster-iroh-v1.5.1003` | `cedd2e0fb700b77ca26c3a1f249600ce7711636b` | `upgrade/iroh-v1.5.0` |
 
 - Row 33 (`defaults-aws-lc`, `ceaa23c3`), then the release commit. The 2026-12-03 ring-removal wave (FIPS D4): iroh and iroh-relay default to `tls-aws-lc-rs`; the relay binary and its test helpers install the feature-selected `tls::default_provider()`; iroh-dns-server and iroh-bench get the same treatment. Requires noq 1.5.1002 (`1c5f80cf`, row 3 re-pin).
-- Suites: iroh lib 142 passed, 0 failed, 1 ignored single-threaded; iroh-relay 102 passed with `--features server` (17 on defaults); iroh-dns-server 4 suites green. No source behaviour change beyond the crypto provider.
+- Suites: iroh lib 142 passed, 0 failed, 1 ignored single-threaded; iroh-relay 102 passed with `--features server` (17 on defaults); iroh-dns-server 4 suites green. No source behaviour change beyond the crypto provider. **Consumer-trial caveat:** the tag is suite-qualified, not consumer-trial-qualified — portal-agent hits only its documented host-ffmpeg limitation at any pin, and the registry consumers trial after publication; the release-candidate pipeline on the next Aster release is the consumer gate.
 - Satellites re-pinned to it: iroh-util `-p4` (`8f86758a`), iroh-gossip 0.103.1001-p2 (`2087a459`), iroh-blobs 0.105.1001-p2 (`0b205e4b`), iroh-docs 0.101.1038-p1 (`536ee952`).
 
 ### 1.5.1002: row relay-requirement (2026-11-24)

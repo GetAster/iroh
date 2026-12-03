@@ -102,7 +102,7 @@ impl TlsAcceptor {
         let key = PrivateKeyDer::try_from(signing_key.serialize_der())?;
 
         let mut config =
-            ServerConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+            ServerConfig::builder_with_provider(crate::default_provider())
                 .with_safe_default_protocol_versions()
                 .anyerr()?
                 .with_no_client_auth()
@@ -115,9 +115,7 @@ impl TlsAcceptor {
     }
 
     async fn manual(domains: Vec<String>, dir: PathBuf) -> Result<Self> {
-        let config = rustls::ServerConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
-        ))
+        let config = rustls::ServerConfig::builder_with_provider(crate::default_provider())
         .with_safe_default_protocol_versions()
         .anyerr()?
         .with_no_client_auth();

@@ -6,6 +6,9 @@ use n0_error::stack_error;
 use n0_future::time::Duration;
 use noq::{VarInt, crypto::rustls::QuicClientConfig};
 
+#[cfg(all(test, feature = "server", with_crypto_provider))]
+use crate::tls;
+
 /// ALPN for our quic addr discovery
 pub const ALPN_QUIC_ADDR_DISC: &[u8] = b"/iroh-qad/0";
 /// Endpoint close error code
@@ -479,7 +482,7 @@ mod tests {
             .std_context("self signed")?;
         let key = PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
         let mut server_crypto = rustls::ServerConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
+            tls::default_provider(),
         ))
         .with_safe_default_protocol_versions()
         .std_context("crypto provider")?

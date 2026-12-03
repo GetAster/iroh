@@ -42,6 +42,7 @@ use iroh_relay::{
         AllowAll, ClientRequest, DynAccessControl, Metrics, RelayUrls, client::Config,
         clients::Clients, streams::RelayedStream,
     },
+    tls,
     tls::{CaTlsConfig, default_provider},
 };
 use n0_error::{AnyError, Result, StdResultExt};
@@ -215,7 +216,7 @@ async fn handle_relay_websocket(
 #[tokio::test]
 #[traced_test]
 async fn relay_embed_axum() -> Result<()> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = (*tls::default_provider()).clone().install_default();
     let (addr, _guard) = serve_axum().await?;
 
     let resp = reqwest::get(format!("http://{addr}/ping"))

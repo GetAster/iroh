@@ -809,10 +809,7 @@ mod tests {
                 ClientConfig,
                 danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
             },
-            crypto::{
-                CryptoProvider, ring::default_provider, verify_tls12_signature,
-                verify_tls13_signature,
-            },
+            crypto::{CryptoProvider, verify_tls12_signature, verify_tls13_signature},
             pki_types::{CertificateDer, ServerName, UnixTime},
         };
 
@@ -821,7 +818,7 @@ mod tests {
 
         impl Default for NoCertificateVerification {
             fn default() -> Self {
-                Self(default_provider())
+                Self((*crate::http::tls::crypto_provider()).clone())
             }
         }
 
@@ -871,7 +868,7 @@ mod tests {
         }
 
         pub(super) fn insecure_tls_config() -> ClientConfig {
-            insecure_tls_config_with_provider(default_provider())
+            insecure_tls_config_with_provider((*crate::http::tls::crypto_provider()).clone())
         }
 
         /// Like [`insecure_tls_config`], but negotiates with `provider`'s algorithms.

@@ -33,6 +33,7 @@ use iroh_dns::dns::DnsResolver;
 use iroh_relay::{
     ExportKeyingMaterial, KeyCache,
     client::ClientBuilder,
+    tls,
     http::{CLIENT_AUTH_HEADER, ProtocolVersion, RELAY_PROBE_RELATIVE_PATH, RELAY_RELATIVE_PATH},
     protos::{handshake, streams::StreamError},
     server::{
@@ -206,7 +207,7 @@ async fn handle_relay_websocket(
 #[tokio::test]
 #[traced_test]
 async fn relay_embed_axum() -> Result<()> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = (*tls::default_provider()).clone().install_default();
     let (addr, _guard) = serve_axum().await?;
 
     let resp = reqwest::get(format!("http://{addr}/ping"))

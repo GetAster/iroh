@@ -11,7 +11,9 @@
 //! # Example
 //!
 //! ```no_run
-//! use iroh_dns_server::{Server, config::Config};
+//! use std::sync::Arc;
+
+use iroh_dns_server::{Server, config::Config};
 //! # async fn run() -> n0_error::Result<()> {
 //! let config = Config::load("config.toml").await?;
 //! let server = Server::bind(config).await?;
@@ -34,6 +36,21 @@ mod store;
 mod util;
 
 pub use crate::{metrics::Metrics, server::Server};
+
+/// The rustls crypto provider this crate's features select: aws-lc-rs
+/// (default) or ring, so the binary and tests build one provider instead of
+/// hardcoding a backend.
+#[must_use]
+pub fn default_provider() -> Arc<rustls::crypto::CryptoProvider> {
+    #[cfg(feature = "ring")]
+    {
+        Arc::new(rustls::crypto::ring::default_provider())
+    }
+    #[cfg(all(not(feature = "ring"), feature = "aws-lc-rs"))]
+    {
+        Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+    }
+}
 
 #[cfg(test)]
 mod tests {

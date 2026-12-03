@@ -598,10 +598,7 @@ mod tests {
                 ClientConfig,
                 danger::{HandshakeSignatureValid, ServerCertVerified, ServerCertVerifier},
             },
-            crypto::{
-                CryptoProvider, ring::default_provider, verify_tls12_signature,
-                verify_tls13_signature,
-            },
+            crypto::{CryptoProvider, verify_tls12_signature, verify_tls13_signature},
             pki_types::{CertificateDer, ServerName, UnixTime},
         };
 
@@ -610,7 +607,7 @@ mod tests {
 
         impl Default for NoCertificateVerification {
             fn default() -> Self {
-                Self(default_provider())
+                Self(crate::default_provider())
             }
         }
 

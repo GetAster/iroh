@@ -21,6 +21,7 @@ use iroh_dns::dns::DnsResolver;
 use iroh_relay::{
     KeyCache,
     client::ClientBuilder,
+    tls,
     http::{RELAY_PROBE_RELATIVE_PATH, RELAY_RELATIVE_PATH},
     server::{
         AllowAll, Metrics,
@@ -99,7 +100,7 @@ async fn serve_hyper() -> Result<(SocketAddr, AbortOnDropHandle<()>)> {
 #[tokio::test]
 #[traced_test]
 async fn relay_embed_hyper() -> Result<()> {
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = (*tls::default_provider()).clone().install_default();
     let (addr, _guard) = serve_hyper().await?;
 
     let res = reqwest::get(format!("http://{addr}/ping"))

@@ -1278,7 +1278,7 @@ mod tests {
 
     fn ring_config() -> rustls::ClientConfig {
         rustls::ClientConfig::builder_with_provider(Arc::new(
-            rustls::crypto::ring::default_provider(),
+            tls::default_provider(),
         ))
         .with_safe_default_protocol_versions()
         .unwrap()

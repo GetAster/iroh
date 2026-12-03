@@ -222,6 +222,23 @@ pub type ServerCertVerifierBuilder = Arc<
     dyn Fn(Arc<CryptoProvider>) -> io::Result<Arc<dyn ServerCertVerifier>> + Send + Sync + 'static,
 >;
 
+
+/// The aws-lc-rs provider with its key-exchange groups constrained to X25519.
+///
+/// The provider's default kx list offers the X25519MLKEM768 hybrid keyshare in
+/// every ClientHello even without `prefer-post-quantum`; the ~1.2KB share
+/// splits the ClientHello across Initial packets, and noq-proto's
+/// ALPN-mismatch rejection (the `no_application_protocol` path) then never
+/// reaches the dialing client: the dial hangs until timeout instead of
+/// failing. Constrain to X25519 (the ring-era behavior) until the hybrid is
+/// deliberately enabled and the split-handshake rejection is proven
+/// (Aster FIPS D9 canary).
+pub fn x25519_aws_lc_rs_provider() -> rustls::crypto::CryptoProvider {
+    let mut provider = rustls::crypto::aws_lc_rs::default_provider();
+    provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+    provider
+}
+
 /// Returns the default crypto provider, if enabled via a feature flag.
 ///
 /// Prefers `ring` over `aws-lc-rs` if both are enabled.
@@ -235,7 +252,7 @@ pub fn default_provider() -> Arc<CryptoProvider> {
 /// Prefers `ring` over `aws-lc-rs` if both are enabled.
 #[cfg(all(feature = "tls-aws-lc-rs", not(feature = "tls-ring")))]
 pub fn default_provider() -> Arc<CryptoProvider> {
-    Arc::new(rustls::crypto::aws_lc_rs::default_provider())
+    Arc::new(x25519_aws_lc_rs_provider())
 }
 
 /// Creates a client config that trusts any servers without verifying their TLS certificate.

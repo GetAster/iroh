@@ -3121,8 +3121,8 @@ checksum = "38bf9645c8b145698bb0b18a4637dcacbc421ea49bef2317e4fd8065a387cf21"
 
 [[package]]
 name = "noq"
-version = "1.5.1002"
-source = "git+https://forge.emrul.dev/Aster/noq.git?rev=1c5f80cf6761a9210c60942f6d996a7eae351cee#1c5f80cf6761a9210c60942f6d996a7eae351cee"
+version = "1.5.1003"
+source = "git+https://forge.emrul.dev/Aster/noq.git?rev=c61de27d93256fff66c12918acabdb18f64391dc#c61de27d93256fff66c12918acabdb18f64391dc"
 dependencies = [
  "bytes",
  "cfg_aliases",
@@ -3142,8 +3142,8 @@ dependencies = [
 
 [[package]]
 name = "noq-proto"
-version = "1.5.1002"
-source = "git+https://forge.emrul.dev/Aster/noq.git?rev=1c5f80cf6761a9210c60942f6d996a7eae351cee#1c5f80cf6761a9210c60942f6d996a7eae351cee"
+version = "1.5.1003"
+source = "git+https://forge.emrul.dev/Aster/noq.git?rev=c61de27d93256fff66c12918acabdb18f64391dc#c61de27d93256fff66c12918acabdb18f64391dc"
 dependencies = [
  "aes-gcm",
  "aws-lc-rs",
@@ -3172,8 +3172,8 @@ dependencies = [
 
 [[package]]
 name = "noq-udp"
-version = "1.5.1002"
-source = "git+https://forge.emrul.dev/Aster/noq.git?rev=1c5f80cf6761a9210c60942f6d996a7eae351cee#1c5f80cf6761a9210c60942f6d996a7eae351cee"
+version = "1.5.1003"
+source = "git+https://forge.emrul.dev/Aster/noq.git?rev=c61de27d93256fff66c12918acabdb18f64391dc#c61de27d93256fff66c12918acabdb18f64391dc"
 dependencies = [
  "cfg_aliases",
  "libc",
@@ -4798,7 +4798,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",

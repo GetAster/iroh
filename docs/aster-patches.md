@@ -25,14 +25,14 @@ Historical and current tag schemes in this repository:
 |---|---|
 | Upstream base | `v1.5.0` (`ea3bbb6ab41fa23816d7f9e3220ab77d444435b2`) |
 | Integration branch | `upgrade/iroh-v1.5.0` |
-| Tag | `aster-iroh-v1.5.1003` (`aster-iroh-v1.5.1002` is the previous release) |
-| Pinned commit | `cedd2e0fb700b77ca26c3a1f249600ce7711636b` |
+| Tag | `aster-iroh-v1.5.1003-p1` (`aster-iroh-v1.5.1003` is the previous release) |
+| Pinned commit | `e3d62a07059bf81fb7f276a9ad362a4eb1b8911c` |
 | Crate version | 1.5.1003 |
 | Crates pinned from this fork | `iroh`, `iroh-base`, `iroh-relay` |
 | Crates published to the Aster registry | `iroh`, `iroh-base`, `iroh-dns`, `iroh-relay` |
 | Source repository | `https://forge.emrul.dev/Aster/iroh.git` |
 
-This fork depends on the Aster noq fork at 1.5.1002 (`1c5f80cf6761a9210c60942f6d996a7eae351cee`, tag `aster-noq-v1.5.1002`) through row 3. (On the previous line, an early commit `34ad5b111e` required noq 1.4.3, outside the fork version rule; it was superseded by `9ba1447d2a` before tagging and never published.)
+This fork depends on the Aster noq fork at 1.5.1003 (`c61de27d93256fff66c12918acabdb18f64391dc`, tag `aster-noq-v1.5.1003`) through row 3. (On the previous line, an early commit `34ad5b111e` required noq 1.4.3, outside the fork version rule; it was superseded by `9ba1447d2a` before tagging and never published.)
 
 Registry bridges (unmodified crates.io source republished to the Aster registry with only dependency metadata rewritten, so an alternate-registry build never pulls a second copy of iroh):
 
@@ -47,9 +47,9 @@ Bootstrap pin block for source-tree builds (consumers install a versioned Aster 
 
 ```toml
 [patch.crates-io]
-iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "cedd2e0fb700b77ca26c3a1f249600ce7711636b" }
-iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "cedd2e0fb700b77ca26c3a1f249600ce7711636b" }
-iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "cedd2e0fb700b77ca26c3a1f249600ce7711636b" }
+iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e3d62a07059bf81fb7f276a9ad362a4eb1b8911c" }
+iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e3d62a07059bf81fb7f276a9ad362a4eb1b8911c" }
+iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e3d62a07059bf81fb7f276a9ad362a4eb1b8911c" }
 ```
 
 The workspace version spec is `iroh = "=1.5.1003"`; the exact-pin version must track the fork's crate version.
@@ -234,7 +234,15 @@ Before the current branch model, fork `main` mirrored upstream `main` and was re
 
 ## History
 
-### 1.5.1003: defaults on aws-lc-rs (2026-12-03), current
+### 1.5.1003-p1: re-pin onto noq 1.5.1003 (2026-12-03), current
+
+| Upstream base | Tag | Pinned commit | Branch |
+|---|---|---|---|
+| `v1.5.0` (`ea3bbb6ab4`) | `aster-iroh-v1.5.1003-p1` | `e3d62a07059bf81fb7f276a9ad362a4eb1b8911c` | `upgrade/iroh-v1.5.0` |
+
+- **p1** (`e3d62a07`): re-pin only, to noq 1.5.1003 (`c61de27d9`, row `fix/alpn-reject-close` — error-driven closes are transmitted, so a split-ClientHello ALPN rejection fails the dial fast). No iroh source change; iroh lib 142 passed, 0 failed. The satellites and Salvo re-pin in the same wave.
+
+### 1.5.1003: defaults on aws-lc-rs (2026-12-03)
 
 | Upstream base | Tag | Pinned commit | Branch |
 |---|---|---|---|

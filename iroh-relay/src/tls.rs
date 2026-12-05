@@ -222,7 +222,6 @@ pub type ServerCertVerifierBuilder = Arc<
     dyn Fn(Arc<CryptoProvider>) -> io::Result<Arc<dyn ServerCertVerifier>> + Send + Sync + 'static,
 >;
 
-
 /// The aws-lc-rs provider with its key-exchange groups constrained to X25519.
 ///
 /// The provider's default kx list offers the X25519MLKEM768 hybrid keyshare in

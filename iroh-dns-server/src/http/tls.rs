@@ -101,13 +101,12 @@ impl TlsAcceptor {
             rcgen::generate_simple_self_signed(domains).anyerr()?;
         let key = PrivateKeyDer::try_from(signing_key.serialize_der())?;
 
-        let mut config =
-            ServerConfig::builder_with_provider(crate::default_provider())
-                .with_safe_default_protocol_versions()
-                .anyerr()?
-                .with_no_client_auth()
-                .with_single_cert(vec![cert.der().clone()], key)
-                .anyerr()?;
+        let mut config = ServerConfig::builder_with_provider(crate::default_provider())
+            .with_safe_default_protocol_versions()
+            .anyerr()?
+            .with_no_client_auth()
+            .with_single_cert(vec![cert.der().clone()], key)
+            .anyerr()?;
 
         config.alpn_protocols = vec![b"h2".to_vec(), b"http/1.1".to_vec()];
         let acceptor = tokio_rustls::TlsAcceptor::from(Arc::new(config));
@@ -116,9 +115,9 @@ impl TlsAcceptor {
 
     async fn manual(domains: Vec<String>, dir: PathBuf) -> Result<Self> {
         let config = rustls::ServerConfig::builder_with_provider(crate::default_provider())
-        .with_safe_default_protocol_versions()
-        .anyerr()?
-        .with_no_client_auth();
+            .with_safe_default_protocol_versions()
+            .anyerr()?
+            .with_no_client_auth();
 
         if domains.len() != 1 {
             bail_any!("Multiple domains in manual mode are not supported");

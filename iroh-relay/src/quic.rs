@@ -512,14 +512,13 @@ mod tests {
         let cert = rcgen::generate_simple_self_signed(vec!["localhost".into()])
             .std_context("self signed")?;
         let key = PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
-        let mut server_crypto = rustls::ServerConfig::builder_with_provider(Arc::new(
-            tls::default_provider(),
-        ))
-        .with_safe_default_protocol_versions()
-        .std_context("crypto provider")?
-        .with_no_client_auth()
-        .with_single_cert(vec![cert.cert.into()], key.into())
-        .std_context("tls")?;
+        let mut server_crypto =
+            rustls::ServerConfig::builder_with_provider(tls::default_provider())
+                .with_safe_default_protocol_versions()
+                .std_context("crypto provider")?
+                .with_no_client_auth()
+                .with_single_cert(vec![cert.cert.into()], key.into())
+                .std_context("tls")?;
         server_crypto.key_log = Arc::new(rustls::KeyLogFile::new());
         server_crypto.alpn_protocols = vec![ALPN_QUIC_ADDR_DISC.to_vec()];
         let mut server_config = noq::ServerConfig::with_crypto(Arc::new(

@@ -21,13 +21,13 @@ use iroh_dns::dns::DnsResolver;
 use iroh_relay::{
     KeyCache,
     client::ClientBuilder,
-    tls,
     http::{RELAY_PROBE_RELATIVE_PATH, RELAY_RELATIVE_PATH},
     server::{
         AllowAll, Metrics,
         http_server::{BytesBody, Handlers, RelayService, RelayServiceWithNotify},
         streams::MaybeTlsStream,
     },
+    tls,
     tls::{CaTlsConfig, default_provider},
 };
 use n0_error::{Result, StdResultExt};

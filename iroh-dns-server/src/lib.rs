@@ -11,9 +11,7 @@
 //! # Example
 //!
 //! ```no_run
-//! use std::sync::Arc;
-
-use iroh_dns_server::{Server, config::Config};
+//! use iroh_dns_server::{Server, config::Config};
 //! # async fn run() -> n0_error::Result<()> {
 //! let config = Config::load("config.toml").await?;
 //! let server = Server::bind(config).await?;
@@ -25,6 +23,8 @@ use iroh_dns_server::{Server, config::Config};
 //! [pkarr]: https://github.com/Nuhvi/pkarr/
 
 #![deny(missing_docs, rustdoc::broken_intra_doc_links, unreachable_pub)]
+
+use std::sync::Arc;
 
 pub mod config;
 mod dns;

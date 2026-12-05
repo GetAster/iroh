@@ -36,13 +36,13 @@ use iroh_dns::dns::DnsResolver;
 use iroh_relay::{
     ExportKeyingMaterial, KeyCache,
     client::ClientBuilder,
-    tls,
     http::{CLIENT_AUTH_HEADER, ProtocolVersion, RELAY_PROBE_RELATIVE_PATH, RELAY_RELATIVE_PATH},
     protos::{handshake, streams::StreamError},
     server::{
         AllowAll, ClientRequest, DynAccessControl, Metrics, RelayUrls, client::Config,
         clients::Clients, streams::RelayedStream,
     },
+    tls,
     tls::{CaTlsConfig, default_provider},
 };
 use n0_error::{AnyError, Result, StdResultExt};

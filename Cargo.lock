@@ -263,6 +263,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "048006790404103c488e6c5616b3e7e702a71292aadda08e8f7698a9e0d2eb53"
 dependencies = [
  "aws-lc-sys",
+ "untrusted 0.7.1",
  "zeroize",
 ]
 
@@ -2231,7 +2232,7 @@ dependencies = [
 
 [[package]]
 name = "iroh"
-version = "1.6.0"
+version = "1.6.1001"
 dependencies = [
  "assert_matches",
  "axum",
@@ -2299,7 +2300,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-base"
-version = "1.6.0"
+version = "1.6.1001"
 dependencies = [
  "curve25519-dalek",
  "data-encoding",
@@ -2322,7 +2323,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-bench"
-version = "1.6.0"
+version = "1.6.1001"
 dependencies = [
  "bytes",
  "clap",
@@ -2341,7 +2342,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-dns"
-version = "1.6.0"
+version = "1.6.1001"
 dependencies = [
  "arc-swap",
  "cfg_aliases",
@@ -2365,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-dns-server"
-version = "1.6.0"
+version = "1.6.1001"
 dependencies = [
  "async-trait",
  "axum",
@@ -2460,7 +2461,7 @@ dependencies = [
 
 [[package]]
 name = "iroh-relay"
-version = "1.6.0"
+version = "1.6.1001"
 dependencies = [
  "axum",
  "blake3",
@@ -3045,8 +3046,7 @@ dependencies = [
 [[package]]
 name = "netwatch"
 version = "0.20.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e3e277344dc7e07c1e91ed254bf5cbc944feb2ab523caa9a7067de21ac6a0c18"
+source = "git+https://github.com/n0-computer/net-tools?rev=900a2e64d244f21bbf0dfd610506d511fae5a45a#900a2e64d244f21bbf0dfd610506d511fae5a45a"
 dependencies = [
  "atomic-waker",
  "bytes",
@@ -3127,9 +3127,8 @@ checksum = "38bf9645c8b145698bb0b18a4637dcacbc421ea49bef2317e4fd8065a387cf21"
 
 [[package]]
 name = "noq"
-version = "1.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "916613ad7057fd36e8a120f720b61c72e3680b78e7be614c09a89149129833b6"
+version = "1.6.1001"
+source = "git+https://forge.emrul.dev/Aster/noq.git?rev=1f3a09c4aa4c5624829115726089776e73760d0a#1f3a09c4aa4c5624829115726089776e73760d0a"
 dependencies = [
  "bytes",
  "cfg_aliases",
@@ -3149,9 +3148,8 @@ dependencies = [
 
 [[package]]
 name = "noq-proto"
-version = "1.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "caa60875afd25ee7507525f76707a88aa2c2d05a0da0bd06f53d82317847450a"
+version = "1.6.1001"
+source = "git+https://forge.emrul.dev/Aster/noq.git?rev=1f3a09c4aa4c5624829115726089776e73760d0a#1f3a09c4aa4c5624829115726089776e73760d0a"
 dependencies = [
  "aes-gcm",
  "aws-lc-rs",
@@ -3179,9 +3177,8 @@ dependencies = [
 
 [[package]]
 name = "noq-udp"
-version = "1.6.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "347908018c1d53a09dc2ba512d74414e030f45c791467b69dae6b1aead2160dc"
+version = "1.6.1001"
+source = "git+https://forge.emrul.dev/Aster/noq.git?rev=1f3a09c4aa4c5624829115726089776e73760d0a#1f3a09c4aa4c5624829115726089776e73760d0a"
 dependencies = [
  "cfg_aliases",
  "libc",
@@ -3641,8 +3638,7 @@ dependencies = [
 [[package]]
 name = "portmapper"
 version = "0.20.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22ed50a148a024a1a11b0e3162ac9ddb5fd540fa43f6cc67ec21fb698dbb154a"
+source = "git+https://github.com/n0-computer/net-tools?rev=900a2e64d244f21bbf0dfd610506d511fae5a45a#900a2e64d244f21bbf0dfd610506d511fae5a45a"
 dependencies = [
  "bytes",
  "derive_more",
@@ -3934,6 +3930,7 @@ version = "0.14.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8774e05a7d0de114588e6a28fe7e71694b82614ed569d86d8b389dfbc98b8ad8"
 dependencies = [
+ "aws-lc-rs",
  "pem",
  "ring",
  "rustls-pki-types",
@@ -4073,7 +4070,7 @@ dependencies = [
  "cfg-if",
  "getrandom 0.2.17",
  "libc",
- "untrusted",
+ "untrusted 0.9.0",
  "windows-sys 0.52.0",
 ]
 
@@ -4246,7 +4243,7 @@ dependencies = [
  "aws-lc-rs",
  "ring",
  "rustls-pki-types",
- "untrusted",
+ "untrusted 0.9.0",
 ]
 
 [[package]]
@@ -4819,7 +4816,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -5006,6 +5003,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2e2a210c9601ec39aded15a23beba9b2a7be8a41b6615798a20892cac3562e8"
 dependencies = [
  "async-trait",
+ "aws-lc-rs",
  "axum-server",
  "base64 0.23.1",
  "futures-core",
@@ -5370,6 +5368,12 @@ dependencies = [
  "crypto-common 0.1.7",
  "subtle",
 ]
+
+[[package]]
+name = "untrusted"
+version = "0.7.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a156c684c91ea7d62626509bce3cb4e1d9ed5c4d978f7b4352658f96a4c26b4a"
 
 [[package]]
 name = "untrusted"
@@ -6090,6 +6094,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d43b0f71ce057da06bc0851b23ee24f3f86190b07203dd8f567d0b706a185202"
 dependencies = [
  "asn1-rs",
+ "aws-lc-rs",
  "data-encoding",
  "der-parser",
  "lazy_static",

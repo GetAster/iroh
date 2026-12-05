@@ -1537,14 +1537,12 @@ mod tests {
         let rustls_certificate = cert.cert.der().clone();
         let rustls_key =
             rustls::pki_types::PrivatePkcs8KeyDer::from(cert.signing_key.serialize_der());
-        let config = rustls::ServerConfig::builder_with_provider(Arc::new(
-            tls::default_provider(),
-        ))
-        .with_safe_default_protocol_versions()
-        .expect("protocols supported by ring")
-        .with_no_client_auth()
-        .with_single_cert(vec![(rustls_certificate)], rustls_key.into())
-        .expect("cert is right");
+        let config = rustls::ServerConfig::builder_with_provider(default_provider())
+            .with_safe_default_protocol_versions()
+            .expect("protocols supported by ring")
+            .with_no_client_auth()
+            .with_single_cert(vec![(rustls_certificate)], rustls_key.into())
+            .expect("cert is right");
 
         TlsConfig::new(Arc::new(config))
     }

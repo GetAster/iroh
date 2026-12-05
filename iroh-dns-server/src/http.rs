@@ -750,7 +750,7 @@ mod tests {
         };
 
         #[derive(Debug)]
-        struct NoCertificateVerification(CryptoProvider);
+        struct NoCertificateVerification(std::sync::Arc<CryptoProvider>);
 
         impl Default for NoCertificateVerification {
             fn default() -> Self {

@@ -23,16 +23,16 @@ Historical and current tag schemes in this repository:
 
 | Field | Value |
 |---|---|
-| Upstream base | `v1.5.0` (`ea3bbb6ab41fa23816d7f9e3220ab77d444435b2`) |
-| Integration branch | `upgrade/iroh-v1.5.0` |
-| Tag | `aster-iroh-v1.5.1003-p1` (`aster-iroh-v1.5.1003` is the previous release) |
-| Pinned commit | `e3d62a07059bf81fb7f276a9ad362a4eb1b8911c` |
-| Crate version | 1.5.1003 |
+| Upstream base | `v1.6.0` (`9432590936f1bb9b7ad6d3933d5584c0da1478fd`) |
+| Integration branch | `upgrade/iroh-v1.6.0` |
+| Tag | `aster-iroh-v1.6.1001` (previous pin `aster-iroh-v1.5.1003-p1`) |
+| Pinned commit | `354306a447c2c9ffef3928f447ec84790a2ad6d0` |
+| Crate version | 1.6.1001 |
 | Crates pinned from this fork | `iroh`, `iroh-base`, `iroh-relay` |
 | Crates published to the Aster registry | `iroh`, `iroh-base`, `iroh-dns`, `iroh-relay` |
 | Source repository | `https://forge.emrul.dev/Aster/iroh.git` |
 
-This fork depends on the Aster noq fork at 1.5.1003 (`c61de27d93256fff66c12918acabdb18f64391dc`, tag `aster-noq-v1.5.1003`) through row 3. (On the previous line, an early commit `34ad5b111e` required noq 1.4.3, outside the fork version rule; it was superseded by `9ba1447d2a` before tagging and never published.)
+This fork depends on Noq 1.6.1001 (`1f3a09c4a`, tag `aster-noq-v1.6.1001`) through row 3. Iroh 1.6 needs netwatch 0.20.3 and n0-watcher 1.0.1.
 
 Registry bridges (unmodified crates.io source republished to the Aster registry with only dependency metadata rewritten, so an alternate-registry build never pulls a second copy of iroh):
 
@@ -47,12 +47,30 @@ Bootstrap pin block for source-tree builds (consumers install a versioned Aster 
 
 ```toml
 [patch.crates-io]
-iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e3d62a07059bf81fb7f276a9ad362a4eb1b8911c" }
-iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e3d62a07059bf81fb7f276a9ad362a4eb1b8911c" }
-iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e3d62a07059bf81fb7f276a9ad362a4eb1b8911c" }
+iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "354306a447c2c9ffef3928f447ec84790a2ad6d0" }
+iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "354306a447c2c9ffef3928f447ec84790a2ad6d0" }
+iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "354306a447c2c9ffef3928f447ec84790a2ad6d0" }
 ```
 
 The workspace version spec is `iroh = "=1.5.1003"`; the exact-pin version must track the fork's crate version.
+
+### `upgrade/iroh-v1.6.0` stack
+
+| Commit | Subject |
+|---|---|
+| `d62c4260d5` | feat(iroh): re-export noq::poll_driver for FFI consumers |
+| `ddac9295eb` | chore: add docs/aster/ to gitignore for internal review docs |
+| `0b0fb7cc3a` | fix(socket): throttle transport recv-error logging to prevent log flood |
+| `0b28528025` | chore: run cargo fmt after iroh 1.0.1 patch port |
+| `5cd388cb76` | fix(socket): reach a remote that restarted elsewhere while an old connection is open |
+| `d6ba982d24` | fix(socket): derive the stateless reset key from the endpoint's secret key |
+| `7a22578614` | fix(net_report): an IPv6 path that drops UDP no longer holds the first report |
+| `517dc3892b` | fix(iroh): select paths by minimum RTT |
+| `41550a56c2` | fix(iroh): match the selected path by remote address on every connection |
+| `bc78a376b6` | feat: default to aws-lc-rs instead of ring |
+| `7b64c812d7` | fix: constrain aws-lc-rs kx groups to X25519 until the PQ canary |
+| `f6046a43e7` | fix(tls): adapt AWS-LC provider wiring to iroh 1.6 |
+| `354306a447` | chore: release iroh 1.6.1001 on noq 1.6.1001 |
 
 ### `upgrade/iroh-v1.5.0` stack
 
@@ -116,7 +134,7 @@ Row numbers are stable patch ids shared across Aster's iroh-family forks (iroh, 
 | 44 | `fix/net-report-v6-grace` (based on `v1.4.0`) | QAD (`spawn_qad_probes`) returned only once at least one IPv6 probe had finished, if any were started, and HTTPS probe results are read only after it returns. On a host whose IPv6 routes drop UDP (macOS VPN `utun` tunnels: HTTPS over IPv6 works, UDP to relay port 7842 does not), every IPv6 probe ran out `PROBES_TIMEOUT` (3 s), so the first report, and with it the home relay, came 3 s after bind. Now, once IPv4 has `enough_relays` reports, IPv6 has `QAD_V6_GRACE` (250 ms from the first IPv4 report); and when IPv6 QAD produced no report, `have_enough_reports` judges the report as IPv4-only instead of waiting for an HTTPS probe to every relay. A later report probes IPv6 again. Files: `iroh/src/net_report.rs`, `iroh/src/net_report/defaults.rs`. | Aster waits for `Endpoint::online()` at node start (`build_node_endpoint`), so every node start on such a host took 3.1 s (ax cold broker, 2026-10-25). Measured on that host, default relays: `bind` → `online()` 3.08–3.10 s → 0.47–0.49 s. Test `net_report::tests::ipv6_udp_blackhole_does_not_hold_the_report` (IPv6 to a UDP socket that never answers, HTTPS to a silent TCP listener): 3.00 s before, 0.26 s after; it fails with either half of the fix removed. | `afd7ef6446` / `68b684ea36` on `upgrade/iroh-v1.4.1`, released as 1.4.2001 at `0739c25975`; on `upgrade/iroh-v1.5.0`: `37a1be726` | carried; carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | **Stand-in for upstream n0-computer/iroh#4049** ("server startup time dominated by timeouts from QADv6", macOS with a ULA-only IPv6 address; open, no linked PR as of 2026-10-25). Drop when a released iroh fixes it. Draft PR #4400 (streaming net report) rewrites this area without targeting it; related #4077 (raise the 3 s probe timeout, which would lengthen this stall without the patch) and #3971 (HTTPS results dropped by `have_enough_reports`). Self-contained in `Client::get_report` and `spawn_qad_probes`; check upstream for any change to the QAD early-abort condition or `have_enough_reports`. Test: `cargo test -p iroh --lib net_report::tests::ipv6_udp_blackhole`. |
 | 46 | `fix/select-path-by-min-rtt` (based on `0739c25975`, the 1.4.2001 release) | `BiasedRttPathSelector` and `check_connections` compare each path's minimum RTT (`PathStats::min_rtt`) instead of its smoothed RTT. Files: `iroh/src/socket/biased_rtt_path_selector.rs`, `iroh/src/socket/remote_map/remote_state.rs`. | The smoothed RTT of the selected path includes its own bulk-transfer queue, so a freshly validated sibling path with an idle queue looked faster and the selector switched paths in the middle of a transfer. Lima, two equal links: the old build switched mid-transfer in 2 of 3 trials, the new build in 0 of 3. Requires noq fork row `path-stats-min-rtt` (noq 1.4.1001, formerly 1.4.3). | `26337cd65c` / `6e08c6b200` on `upgrade/iroh-v1.4.1`, released as 1.4.2002 at `9ba1447d2a`; on `upgrade/iroh-v1.5.0`: `0c0f956dc` | carried (1.4.2002, `aster-iroh-v1.4.2002` once tagged); carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low to medium conflict risk in the path selector and the `check_connections` comparison in `remote_state.rs`. Port after row 3 so noq exposes `PathStats::min_rtt`. Drop when a released iroh selects paths by a queue-independent RTT. |
 | `route-match-ignores-local` | `fix/route-match-ignores-local` (based on `v1.4.1`) | `apply_selected_path` forced the exact four-tuple (local address included) onto every connection. A connection dialled after a VPN switch opened the selected tuple, saw noq migrate it, closed it as redundant and reopened it in a loop. Now IP paths match on remote address when opening, keeping and marking the selected path, and only the kept path is `Available`. File: `iroh/src/socket/remote_map/remote_state.rs`. | On macOS a VPN that takes the routes (0.0.0.0/1 and 128.0.0.0/1) over Wi-Fi makes the kernel send from the tunnel address whatever source noq pins; new connections opened and closed a path thousands of times a second (about 2,600 paths opened in 10 s before; 1 after). Tests: patchbay `vpn_routes_over_wifi_{client,server}_{dials,accepts}`; the `accepts` variants also need noq fork row `handshake-local-address` (noq 1.4.1002). | `303f6f1aa8` / `456ceb374e` on `upgrade/iroh-v1.4.1`, released as 1.4.2003 at `370b544341`; on `upgrade/iroh-v1.5.0`: `54ffc7df7` | carried (1.4.2003, `aster-iroh-v1.4.2003` once tagged); carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low to medium conflict risk in `remote_state.rs`, near row 30 and row 46. Validation: `cargo test -p iroh --all-features --lib -- --test-threads=1`: 144 passed, 1 ignored; patchbay suite (Linux userns): 67 passed, 11 ignored (upstream-ignored), 0 failed. |
-| `relay-requirement` | `fix/iroh-relay-requirement` (based on `v1.5.0`) | iroh's `iroh-relay` requirement (normal and dev) and iroh-bench's `iroh` requirement name the version the workspace ships instead of upstream's stale `1.4.2`. File: `iroh/Cargo.toml`, `iroh/bench/Cargo.toml`. | Upstream iroh 1.5.0 declares `iroh-relay ^1.4.2` but uses `iroh_relay::http::RELAY_PROBE_RELATIVE_PATH` (`net_report/reportgen.rs`), which only iroh-relay 1.5 has. A consumer whose lock held iroh-relay 1.4.2003 kept it through `cargo update -p aster` (portal-sync and portal_desktop, 2026-11-24) and iroh failed to compile: `E0432 unresolved import iroh_relay::http::RELAY_PROBE_RELATIVE_PATH`, reproduced from the registry with iroh =1.5.1001 and iroh-relay =1.4.2003. | `e80efbef3f` / `22c711d9c7` on `upgrade/iroh-v1.5.0`, released as 1.5.1002 at `b0fac795ec` | carried (1.5.1002, `aster-iroh-v1.5.1002`) | Manifest-only. On each port, check that every sibling requirement names the release being cut; Aster's `publish-native-stack.py` now fails a fork crate whose requirement on a sibling of the same fork accepts an older release (`stale_sibling_requirements`). Drop when upstream iroh requires its own iroh-relay version (upstream 1.5.0 on crates.io still has `^1.4.2`). |
+| `relay-requirement` | `fix/iroh-relay-requirement` (based on `v1.5.0`) | iroh's `iroh-relay` requirement (normal and dev) and iroh-bench's `iroh` requirement name the version the workspace ships instead of upstream's stale `1.4.2`. File: `iroh/Cargo.toml`, `iroh/bench/Cargo.toml`. | Upstream iroh 1.5.0 declares `iroh-relay ^1.4.2` but uses `iroh_relay::http::RELAY_PROBE_RELATIVE_PATH` (`net_report/reportgen.rs`), which only iroh-relay 1.5 has. A consumer whose lock held iroh-relay 1.4.2003 kept it through `cargo update -p aster` (portal-sync and portal_desktop, 2026-11-24) and iroh failed to compile: `E0432 unresolved import iroh_relay::http::RELAY_PROBE_RELATIVE_PATH`, reproduced from the registry with iroh =1.5.1001 and iroh-relay =1.4.2003. | `e80efbef3f` / `22c711d9c7` on `upgrade/iroh-v1.5.0`, released as 1.5.1002 at `b0fac795ec` | Dropped on v1.6.0 as absorbed by upstream `9432590936`. | Upstream v1.6.0 sets matching sibling minimums for both iroh-relay edges and the benchmark's iroh edge. Continue checking sibling requirements when re-versioning the workspace. |
 
 Bookkeeping and documentation commits (not needed at runtime):
 
@@ -234,7 +252,11 @@ Before the current branch model, fork `main` mirrored upstream `main` and was re
 
 ## History
 
-### 1.5.1003-p1: re-pin onto noq 1.5.1003 (2026-12-03), current
+### 1.6.1001 (2026-12-05), current
+
+New upstream base on Noq 1.6.1001, with relay v3 and the home-relay and queue fixes. The AWS-LC rework (topic `fix/aws-lc-provider-v1.6.0`, `dfe187696a`) keeps upstream ACME and Hickory versions and adapts the provider call sites. The tagged build keeps its X25519-only key exchange policy pending the separate hybrid canary. Workspace Clippy passed and the all-features Iroh library suite passed 156 tests with one ignored on macOS 15.5.
+
+### 1.5.1003-p1: re-pin onto noq 1.5.1003 (2026-12-03)
 
 | Upstream base | Tag | Pinned commit | Branch |
 |---|---|---|---|

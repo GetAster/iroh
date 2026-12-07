@@ -128,6 +128,16 @@ impl TlsConfig {
     }
 }
 
+#[cfg(fuzzing)]
+pub(crate) fn verifier_for_fuzz_server() -> Box<dyn rustls::client::danger::ServerCertVerifier> {
+    Box::new(verifier::ServerCertificateVerifier)
+}
+
+#[cfg(fuzzing)]
+pub(crate) fn verifier_for_fuzz_client() -> Box<dyn rustls::server::danger::ClientCertVerifier> {
+    Box::new(verifier::ClientCertificateVerifier)
+}
+
 #[allow(missing_docs)]
 #[n0_error::stack_error(derive, add_meta, from_sources)]
 #[non_exhaustive]

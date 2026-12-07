@@ -412,3 +412,15 @@ pub enum SignedPacketVerifyError {
     #[error("Invalid public key")]
     InvalidKey { source: iroh_base::KeyParsingError },
 }
+
+/// Signs an arbitrary DNS payload the way a hostile publisher with its own key can.
+#[cfg(fuzzing)]
+pub(crate) fn fuzz_sign_raw(secret_key: &SecretKey, timestamp: u64, dns: &[u8]) -> Vec<u8> {
+    let sig = secret_key.sign(&signable(timestamp, dns));
+    let mut out = Vec::with_capacity(HEADER_SIZE + dns.len());
+    out.extend_from_slice(secret_key.public().as_bytes());
+    out.extend_from_slice(&sig.to_bytes());
+    out.extend_from_slice(&timestamp.to_be_bytes());
+    out.extend_from_slice(dns);
+    out
+}

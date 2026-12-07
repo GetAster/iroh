@@ -1,0 +1,33 @@
+[package]
+name = "iroh-mdns-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+# Vendored copy of swarm-discovery 0.6.1 (the version iroh-mdns-address-lookup 0.4.0 at
+# 87fdd7ea and Aster's Cargo.lock resolve), plus a `--cfg fuzzing` entry point.
+swarm-discovery = { path = "swarm-discovery" }
+iroh-base = { path = "../../iroh-base", default-features = false, features = ["key", "relay"] }
+iroh-dns = { path = "../../iroh-dns" }
+
+[patch.crates-io]
+noq = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+noq-proto = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+noq-udp = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+
+[workspace]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "mdns_packet"
+path = "fuzz_targets/mdns_packet.rs"
+test = false
+doc = false
+bench = false

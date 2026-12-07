@@ -1,0 +1,56 @@
+[package]
+name = "iroh-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+iroh = { path = "../iroh", features = ["test-utils"] }
+iroh-relay = { path = "../iroh-relay" }
+iroh-dns = { path = "../iroh-dns" }
+iroh-base = { path = "../iroh-base" }
+
+# Same pins as the workspace root.
+[patch.crates-io]
+noq = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+noq-proto = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+noq-udp = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+netwatch = { git = "https://github.com/n0-computer/net-tools", rev = "900a2e64d244f21bbf0dfd610506d511fae5a45a" }
+portmapper = { git = "https://github.com/n0-computer/net-tools", rev = "900a2e64d244f21bbf0dfd610506d511fae5a45a" }
+
+[workspace]
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "relay_client"
+path = "fuzz_targets/relay_client.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pkarr_dns"
+path = "fuzz_targets/pkarr_dns.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "preconn_tls"
+path = "fuzz_targets/preconn_tls.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "seeds"
+path = "fuzz_targets/seeds.rs"
+test = false
+doc = false
+bench = false

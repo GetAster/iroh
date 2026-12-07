@@ -269,6 +269,9 @@
 
 mod socket;
 pub mod tls;
+#[cfg(fuzzing)]
+#[allow(unreachable_pub, missing_docs)]
+pub mod fuzz_api;
 
 pub(crate) mod portmapper;
 pub(crate) mod runtime;

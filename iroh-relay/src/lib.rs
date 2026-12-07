@@ -33,6 +33,8 @@
 pub mod client;
 pub mod defaults;
 pub mod http;
+#[cfg(fuzzing)]
+pub mod fuzz_api;
 mod key_cache;
 mod ping_tracker;
 pub mod protos;

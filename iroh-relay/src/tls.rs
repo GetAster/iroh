@@ -222,6 +222,53 @@ pub type ServerCertVerifierBuilder = Arc<
     dyn Fn(Arc<CryptoProvider>) -> io::Result<Arc<dyn ServerCertVerifier>> + Send + Sync + 'static,
 >;
 
+/// A provider offering only the post-quantum hybrid `X25519MLKEM768`.
+///
+/// The peer-to-peer default: a handshake with a peer that cannot do the hybrid
+/// fails with a TLS `handshake_failure` alert instead of negotiating a classical
+/// group. rustls servers pick in the client's order, so the server's own group
+/// order does not matter; only the set does.
+///
+/// Uses aws-lc-rs when `tls-aws-lc-rs` is enabled, otherwise ring with the pure Rust
+/// ML-KEM of `tls-ring-ml-kem`.
+#[cfg(any(feature = "tls-aws-lc-rs", feature = "tls-ring-ml-kem"))]
+pub fn pq_only_provider() -> CryptoProvider {
+    #[cfg(feature = "tls-aws-lc-rs")]
+    let (provider, hybrid) = (
+        rustls::crypto::aws_lc_rs::default_provider(),
+        rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768,
+    );
+    #[cfg(not(feature = "tls-aws-lc-rs"))]
+    let (provider, hybrid) = (
+        rustls::crypto::ring::default_provider(),
+        noq::crypto::rustls::X25519MLKEM768,
+    );
+    CryptoProvider {
+        kx_groups: vec![hybrid],
+        ..provider
+    }
+}
+
+/// A provider preferring `X25519MLKEM768` and falling back to X25519 only.
+///
+/// For infrastructure connections (relays, DNS, pkarr, QAD) that must keep reaching
+/// servers which only speak X25519. The hybrid is listed first, so its key share is sent
+/// in the first ClientHello and a server that supports it never needs a
+/// HelloRetryRequest. [`default_provider`] also prefers the hybrid, but keeps the NIST
+/// curves as further fallbacks.
+///
+/// Uses the same backend as [`pq_only_provider`].
+#[cfg(any(feature = "tls-aws-lc-rs", feature = "tls-ring-ml-kem"))]
+pub fn pq_preferred_provider() -> CryptoProvider {
+    #[cfg(feature = "tls-aws-lc-rs")]
+    let x25519 = rustls::crypto::aws_lc_rs::kx_group::X25519;
+    #[cfg(not(feature = "tls-aws-lc-rs"))]
+    let x25519 = rustls::crypto::ring::kx_group::X25519;
+    let mut provider = pq_only_provider();
+    provider.kx_groups.push(x25519);
+    provider
+}
+
 /// Returns the default crypto provider, if enabled via a feature flag.
 ///
 /// Prefers `aws-lc-rs` over `ring` if both are enabled.

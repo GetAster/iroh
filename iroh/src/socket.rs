@@ -905,6 +905,11 @@ pub enum BindError {
     },
     #[error("Missing or incompatible rustls crypto provider configured")]
     InvalidCryptoProvider,
+    #[error(
+        "The enabled TLS backend cannot offer the post-quantum key exchange X25519MLKEM768; \
+         enable `tls-aws-lc-rs` or set `crypto_provider` explicitly"
+    )]
+    PostQuantumUnavailable,
     #[error("Error constructing TLS configuration")]
     TlsConfigError {
         #[error(from)]
@@ -2217,8 +2222,20 @@ mod tests {
 
     const ALPN: &[u8] = b"n0/test/1";
 
+    /// The provider peer endpoints get from the presets.
+    fn peer_provider() -> std::sync::Arc<rustls::crypto::CryptoProvider> {
+        #[cfg(feature = "tls-aws-lc-rs")]
+        {
+            std::sync::Arc::new(crate::tls::pq_only_provider())
+        }
+        #[cfg(not(feature = "tls-aws-lc-rs"))]
+        {
+            default_provider()
+        }
+    }
+
     fn default_options(rng: &mut impl CryptoRng) -> Options {
-        let crypto_provider = default_provider();
+        let crypto_provider = peer_provider();
         let secret_key = SecretKey::from_bytes(&rng.random());
         let tls_config = tls::TlsConfig::new(
             secret_key.clone(),
@@ -2245,7 +2262,7 @@ mod tests {
             dns_resolver: DnsResolver::new(),
             server_config,
             tls_config: CaTlsConfig::default()
-                .client_config(crypto_provider.clone())
+                .client_config(default_provider())
                 .unwrap(),
             #[cfg(any(test, feature = "test-utils"))]
             address_lookup_user_data: None,
@@ -2634,7 +2651,7 @@ mod tests {
     /// Use [`socket_connect`] to establish connections.
     #[instrument(name = "ep", skip_all, fields(me = %secret_key.public().fmt_short()))]
     async fn socket_ep(secret_key: SecretKey) -> Result<EndpointInner> {
-        let crypto_provider = default_provider();
+        let crypto_provider = peer_provider();
         let tls_config = tls::TlsConfig::new(
             secret_key.clone(),
             DEFAULT_MAX_TLS_TICKETS,
@@ -2664,7 +2681,7 @@ mod tests {
             min_relay_protocol_version: crate::RelayProtocolVersion::OLDEST,
             server_config,
             tls_config: CaTlsConfig::default()
-                .client_config(crypto_provider.clone())
+                .client_config(default_provider())
                 .unwrap(),
             metrics: Default::default(),
             hooks: Default::default(),

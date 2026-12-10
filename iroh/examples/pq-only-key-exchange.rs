@@ -4,9 +4,10 @@
 //! Stripping `kx_groups` to the PQ group makes PQ *required* rather than
 //! *preferred*: peers without it fail the TLS handshake.
 //!
-//! Note: iroh's `crypto_provider` is shared with relay/discovery TLS, and
-//! n0's infra does not support PQ key exchange yet — so a PQ-only endpoint
-//! can't use n0 public relays or discovery servers.
+//! Note: `crypto_provider` covers only the peer-to-peer TLS when
+//! `infrastructure_crypto_provider` is also set; without it, relay and
+//! discovery TLS use the same PQ-only provider, and infrastructure that does
+//! not support PQ key exchange cannot be reached.
 //!
 //! ## Usage
 //!

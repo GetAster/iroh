@@ -282,6 +282,15 @@ fn alpn_from_noq_conn(conn: &noq::Connection) -> Option<Vec<u8>> {
     }
 }
 
+/// Extracts the negotiated TLS key exchange group from the handshake data.
+fn key_exchange_group_from_noq_conn(conn: &noq::Connection) -> Option<rustls::NamedGroup> {
+    let data = conn.handshake_data()?;
+    match data.downcast::<noq::crypto::rustls::HandshakeData>() {
+        Ok(data) => data.negotiated_key_exchange_group,
+        Err(_) => None,
+    }
+}
+
 async fn alpn_from_noq_connecting(conn: &mut noq::Connecting) -> Result<Vec<u8>, AlpnError> {
     let data = conn.handshake_data().await?;
     match data.downcast::<noq::crypto::rustls::HandshakeData>() {
@@ -1079,6 +1088,15 @@ impl<T: ConnectionState> Connection<T> {
     #[inline]
     pub fn handshake_data(&self) -> Option<Box<dyn Any>> {
         self.inner.handshake_data()
+    }
+
+    /// The TLS key exchange group negotiated for this connection.
+    ///
+    /// `Some(NamedGroup::X25519MLKEM768)` means the handshake was protected by the
+    /// post-quantum hybrid. `None` if the handshake data is not available yet (see
+    /// [`Self::handshake_data`]) or the connection does not use rustls.
+    pub fn negotiated_key_exchange_group(&self) -> Option<rustls::NamedGroup> {
+        key_exchange_group_from_noq_conn(&self.inner)
     }
 
     /// Cryptographic identity of the peer.

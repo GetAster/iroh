@@ -150,6 +150,10 @@ pub struct Builder {
     portmapper_config: PortmapperConfig,
     net_report_config: NetReportConfig,
     crypto_provider: Option<Arc<rustls::crypto::CryptoProvider>>,
+    infrastructure_crypto_provider: Option<Arc<rustls::crypto::CryptoProvider>>,
+    /// Set by a preset whose enabled TLS backend cannot offer the post-quantum
+    /// hybrid, so that [`Builder::bind`] fails instead of negotiating X25519.
+    post_quantum_unavailable: bool,
     configured_addrs: BTreeSet<SocketAddr>,
 }
 
@@ -219,6 +223,8 @@ impl Builder {
             portmapper_config: Default::default(),
             net_report_config: Default::default(),
             crypto_provider: None,
+            infrastructure_crypto_provider: None,
+            post_quantum_unavailable: false,
             configured_addrs: Default::default(),
         }
     }
@@ -234,9 +240,19 @@ impl Builder {
             tracing::field::display(secret_key.public().fmt_short()),
         );
 
+        if self.post_quantum_unavailable {
+            return Err(e!(BindError::PostQuantumUnavailable));
+        }
         let crypto_provider = self
             .crypto_provider
             .ok_or_else(|| e!(BindError::InvalidCryptoProvider))?;
+        // Every infrastructure client (DNS resolver, relay, QAD, net report,
+        // pkarr via `Endpoint::tls_config`) is built from this one config, so
+        // none of them see the peer provider unless no infrastructure
+        // provider was set.
+        let infrastructure_crypto_provider = self
+            .infrastructure_crypto_provider
+            .unwrap_or_else(|| crypto_provider.clone());
         let token_key = Arc::new(
             RustlsTokenKey::new(&mut rand::rng(), &crypto_provider)
                 .ok_or_else(|| e!(BindError::InvalidCryptoProvider))?,
@@ -259,7 +275,7 @@ impl Builder {
         let tls_config = self
             .ca_tls_config
             .unwrap_or_default()
-            .client_config(crypto_provider)
+            .client_config(infrastructure_crypto_provider)
             .map_err(|err| e!(BindError::InvalidCaRootConfig, err))?;
 
         #[cfg(not(wasm_browser))]
@@ -783,22 +799,45 @@ impl Builder {
         self
     }
 
-    /// Specify the rustls cryptography to use for all TLS operations.
+    /// Specify the rustls cryptography to use for TLS between iroh endpoints.
     ///
-    /// This includes
-    /// - TLS for encryption and authentication of iroh connections themselves, but also
+    /// This is the provider for the TLS of the iroh connections themselves. Unless
+    /// [`Self::infrastructure_crypto_provider`] is set, it also serves
     /// - HTTPS connections to relays
     /// - Pkarr relay publishing HTTPS connections
     /// - and any other Address Lookup services that decide to use [`Endpoint::tls_config`].
     ///
     /// The two most common crypto providers in use today are `ring` as well as `aws-lc-rs`.
     ///
-    /// If either the `tls-ring` or `tls-aws-lc-rs` feature is set in iroh, this function doesn't
-    /// need to be called.
+    /// The presets set the peer provider to [`crate::tls::pq_only_provider`] (the post-quantum hybrid
+    /// `X25519MLKEM768` only) and the infrastructure provider to [`crate::tls::pq_preferred_provider`].
+    /// Only `aws-lc-rs` offers the hybrid; the presets fail to bind with
+    /// [`BindError::PostQuantumUnavailable`] when only `tls-ring` is enabled.
     ///
-    /// If none of these features are set, then calling this function in the builder is mandatory.
+    /// If neither the `tls-ring` nor the `tls-aws-lc-rs` feature is set in iroh, calling this
+    /// function in the builder is mandatory.
     pub fn crypto_provider(mut self, crypto_provider: Arc<rustls::crypto::CryptoProvider>) -> Self {
         self.crypto_provider = Some(crypto_provider);
+        // An explicit provider replaces the one a ring-only preset installed.
+        self.post_quantum_unavailable = false;
+        self
+    }
+
+    /// Specify the rustls cryptography for connections to infrastructure rather than peers.
+    ///
+    /// Covers every TLS client built from [`Endpoint::tls_config`]: the DNS-over-HTTPS
+    /// resolver, relay connections, QUIC address discovery, net report probes and the
+    /// pkarr clients. Infrastructure often cannot speak the post-quantum hybrid yet, so
+    /// this is separate from [`Self::crypto_provider`]: a peer provider that requires
+    /// `X25519MLKEM768` can sit beside an infrastructure provider that falls back to X25519.
+    ///
+    /// Defaults to the provider given to [`Self::crypto_provider`], and the presets set
+    /// [`crate::tls::pq_preferred_provider`].
+    pub fn infrastructure_crypto_provider(
+        mut self,
+        crypto_provider: Arc<rustls::crypto::CryptoProvider>,
+    ) -> Self {
+        self.infrastructure_crypto_provider = Some(crypto_provider);
         self
     }
 

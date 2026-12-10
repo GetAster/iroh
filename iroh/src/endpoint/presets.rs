@@ -49,8 +49,12 @@ impl Preset for Empty {
 /// the current set of enabled features in iroh, which is why it's only available
 /// with the `tls-ring` or `tls-aws-lc-rs` feature flag.
 ///
-/// It uses either [ring] or [aws-lc-rs], depending on which feature is enabled
-/// on iroh (preferring ring if both are enabled).
+/// It uses [aws-lc-rs], the only backend with the post-quantum hybrid key exchange
+/// `X25519MLKEM768`: peer connections negotiate only that group
+/// ([`crate::tls::pq_only_provider`]), while infrastructure connections (relays,
+/// DNS, pkarr) prefer it and fall back to X25519 ([`crate::tls::pq_preferred_provider`]).
+/// With only the `tls-ring` feature enabled, [`Builder::bind`] fails with
+/// [`BindError::PostQuantumUnavailable`](crate::endpoint::BindError::PostQuantumUnavailable) instead of negotiating X25519.
 ///
 /// [ring]: rustls::crypto::ring::default_provider
 /// [aws-lc-rs]: rustls::crypto::aws_lc_rs::default_provider
@@ -63,15 +67,20 @@ impl Preset for Minimal {
     fn apply(self, mut builder: Builder) -> Builder {
         use std::sync::Arc;
 
-        #[cfg(feature = "tls-ring")]
+        // aws-lc-rs wins over ring when both are enabled: ring has no ML-KEM.
+        #[cfg(feature = "tls-aws-lc-rs")]
         {
-            builder = builder.crypto_provider(Arc::new(rustls::crypto::ring::default_provider()));
+            builder = builder
+                .crypto_provider(Arc::new(crate::tls::pq_only_provider()))
+                .infrastructure_crypto_provider(Arc::new(crate::tls::pq_preferred_provider()));
         }
 
-        #[cfg(all(feature = "tls-aws-lc-rs", not(feature = "tls-ring")))]
+        #[cfg(all(feature = "tls-ring", not(feature = "tls-aws-lc-rs")))]
         {
-            builder =
-                builder.crypto_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()));
+            // Ring cannot offer the hybrid. Keep the provider so the endpoint is
+            // complete, but refuse to bind rather than quietly use X25519.
+            builder = builder.crypto_provider(Arc::new(rustls::crypto::ring::default_provider()));
+            builder.post_quantum_unavailable = true;
         }
 
         builder
@@ -83,8 +92,7 @@ impl Preset for Minimal {
 /// Currently this consists of
 /// - the DNS Address Lookup service.
 /// - the default relay servers provided by Number 0.
-/// - setting the [`rustls::crypto::CryptoProvider`] to [ring] or [aws-lc-rs], depending
-///   on which feature is enabled in iroh (preferring ring if both are enabled).
+/// - setting the peer and infrastructure [`rustls::crypto::CryptoProvider`]s, see [`Minimal`].
 ///
 /// Due to the last point, this preset is only available with the `tls-ring` or
 /// `tls-aws-lc-rs` feature enabled.
@@ -145,8 +153,7 @@ impl Preset for N0 {
 /// - setting `RelayMode::Disabled`
 /// - the DNS Address Lookup service, that publishes IP addresses rather than
 ///   relay urls.
-/// - setting the [`rustls::crypto::CryptoProvider`] to [ring] or [aws-lc-rs], depending
-///   on which feature is enabled in iroh (preferring ring if both are enabled).
+/// - setting the peer and infrastructure [`rustls::crypto::CryptoProvider`]s, see [`Minimal`].
 ///
 /// Due to the last point, this preset is only available with the `tls-ring` or
 /// `tls-aws-lc-rs` feature enabled.
@@ -180,5 +187,33 @@ impl Preset for N0DisableRelay {
         use crate::RelayMode;
 
         N0.apply(builder).relay_mode(RelayMode::Disabled)
+    }
+}
+
+#[cfg(all(test, feature = "tls-ring", not(feature = "tls-aws-lc-rs")))]
+mod tests {
+    use crate::endpoint::{BindError, Endpoint, presets};
+
+    /// Ring has no ML-KEM, so a preset must refuse to bind rather than negotiate X25519.
+    #[tokio::test]
+    async fn presets_refuse_to_bind_without_post_quantum_support() {
+        let err = Endpoint::bind(presets::Minimal)
+            .await
+            .expect_err("ring cannot satisfy the post-quantum peer policy");
+        assert!(
+            matches!(err, BindError::PostQuantumUnavailable { .. }),
+            "{err:?}"
+        );
+    }
+
+    /// The documented escape hatch: an explicit provider after a preset overrides the preset's.
+    #[tokio::test]
+    async fn explicit_provider_after_a_preset_binds() {
+        let ep = Endpoint::builder(presets::Minimal)
+            .crypto_provider(std::sync::Arc::new(rustls::crypto::ring::default_provider()))
+            .bind()
+            .await
+            .expect("an explicit provider replaces the preset's");
+        ep.close().await;
     }
 }

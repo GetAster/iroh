@@ -60,8 +60,8 @@ type_marked_deprecated = { required-update = "minor" }
 type_method_marked_deprecated = { required-update = "minor"}
 
 [patch.crates-io]
-noq = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
-noq-proto = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
-noq-udp = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "1f3a09c4aa4c5624829115726089776e73760d0a" }
+noq = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "ce683fc179f59a89103df4ff74fc383ca7f55a23" }
+noq-proto = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "ce683fc179f59a89103df4ff74fc383ca7f55a23" }
+noq-udp = { git = "https://forge.emrul.dev/Aster/noq.git", rev = "ce683fc179f59a89103df4ff74fc383ca7f55a23" }
 netwatch = { git = "https://github.com/n0-computer/net-tools", rev = "900a2e64d244f21bbf0dfd610506d511fae5a45a" }
 portmapper = { git = "https://github.com/n0-computer/net-tools", rev = "900a2e64d244f21bbf0dfd610506d511fae5a45a" }

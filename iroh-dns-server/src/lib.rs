@@ -48,11 +48,13 @@ pub fn default_provider() -> Arc<rustls::crypto::CryptoProvider> {
     }
     #[cfg(all(not(feature = "ring"), feature = "aws-lc-rs"))]
     {
-        // X25519-only: the aws-lc-rs default kx list offers the ML-KEM hybrid
-        // keyshare, whose ClientHello split breaks noq-proto's ALPN-mismatch
-        // rejection (see iroh-relay row on the fix). Re-enable with the PQ canary.
+        // The hybrid first, X25519 as the fallback: the server must keep
+        // serving clients that cannot do ML-KEM.
         let mut provider = rustls::crypto::aws_lc_rs::default_provider();
-        provider.kx_groups = vec![rustls::crypto::aws_lc_rs::kx_group::X25519];
+        provider.kx_groups = vec![
+            rustls::crypto::aws_lc_rs::kx_group::X25519MLKEM768,
+            rustls::crypto::aws_lc_rs::kx_group::X25519,
+        ];
         Arc::new(provider)
     }
 }

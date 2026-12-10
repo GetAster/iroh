@@ -685,12 +685,11 @@ async fn main() -> Result<()> {
         .with(EnvFilter::from_default_env())
         .init();
 
-    // Install `ring` as default crypto provider for rustls.
+    // Install the post-quantum-preferring provider as the process default.
     // This helps when both the tls-ring and tls-aws-lc-rs features are enabled,
     // otherwise some crypto operations would panic because rustls can't determine
-    // a default provider.
-    // `ring` is enabled by the `tls-ring` feature, which is included in the `server` feature,
-    // which is required for the main.rs binary. Therefore, this does not need any feature flags.
+    // a default provider. The `server` feature enables `tls-aws-lc-rs`, so this
+    // needs no feature flags.
     (*tls::default_provider())
         .clone()
         .install_default()

@@ -23,7 +23,7 @@ pub use iroh_relay::tls::CaRootsConfig;
 pub use iroh_relay::tls::CaTlsConfig;
 #[cfg(with_crypto_provider)]
 pub use iroh_relay::tls::default_provider;
-#[cfg(feature = "tls-aws-lc-rs")]
+#[cfg(any(feature = "tls-aws-lc-rs", feature = "tls-ring-ml-kem"))]
 pub use iroh_relay::tls::{pq_only_provider, pq_preferred_provider};
 
 /// Maximum amount of TLS tickets we will cache (by default) for 0-RTT connection

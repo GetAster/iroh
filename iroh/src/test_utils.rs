@@ -53,7 +53,17 @@ pub async fn run_relay_server_with_access(
     access: Arc<dyn DynAccessControl>,
 ) -> Result<(RelayMap, RelayUrl, Server), SpawnError> {
     let (_certs, server_config) = iroh_relay::server::testing::self_signed_tls_certs_and_config();
+    run_relay_server_with_tls(quic, access, server_config).await
+}
 
+/// Runs a relay server whose HTTPS listener uses the given rustls server config.
+///
+/// See [`run_relay_server_with`] for details on `quic`.
+pub async fn run_relay_server_with_tls(
+    quic: bool,
+    access: Arc<dyn DynAccessControl>,
+    server_config: rustls::ServerConfig,
+) -> Result<(RelayMap, RelayUrl, Server), SpawnError> {
     // Pre-bind the HTTPS listener to learn its OS-assigned port for `relay_urls` (required
     // by protocol v3).
     let https_listener =

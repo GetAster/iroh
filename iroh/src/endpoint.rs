@@ -2159,6 +2159,9 @@ fn is_cgi() -> bool {
     std::env::var_os("REQUEST_METHOD").is_some()
 }
 
+#[cfg(all(test, feature = "tls-aws-lc-rs"))]
+mod key_exchange_tests;
+
 #[cfg(all(test, with_crypto_provider))]
 mod tests {
     use std::{

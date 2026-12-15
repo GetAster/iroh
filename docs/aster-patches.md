@@ -17,7 +17,7 @@ The fork manifest for the whole Aster iroh stack (noq, iroh, iroh-blobs, iroh-do
 Historical and current tag schemes in this repository:
 
 - `aster-iroh-v<version>`, for example `aster-iroh-v1.0.0-rc.0`, `aster-iroh-v1.0.1`, `aster-iroh-v1.3.2`, `aster-iroh-v1.4.0`.
-- `aster-iroh-v<version>-p<n>`, a later commit at the same crate version: docs-only retags (`aster-iroh-v1.0.0-rc.1-p1`, `-rc.1-p2`, `aster-iroh-v1.0.0-p1`; historical: docs no longer live on `upgrade/*`, so there are no more docs-only retags) or pin-only changes (`aster-iroh-v1.0.1-p1`, `aster-iroh-v1.3.0-p1`, `aster-iroh-v1.4.0-p1`, `aster-iroh-v1.4.0-p2`, `aster-iroh-v1.5.1003-p1`, `aster-iroh-v1.7.1001-p1`).
+- `aster-iroh-v<version>-p<n>`, a later commit at the same crate version: docs-only retags (`aster-iroh-v1.0.0-rc.1-p1`, `-rc.1-p2`, `aster-iroh-v1.0.0-p1`; historical: docs no longer live on `upgrade/*`, so there are no more docs-only retags) or pin-only changes (`aster-iroh-v1.0.1-p1`, `aster-iroh-v1.3.0-p1`, `aster-iroh-v1.4.0-p1`, `aster-iroh-v1.4.0-p2`, `aster-iroh-v1.5.1003-p1`, `aster-iroh-v1.7.1001-p1`, `aster-iroh-v1.7.1001-p2`).
 
 ## Current release
 
@@ -25,14 +25,14 @@ Historical and current tag schemes in this repository:
 |---|---|
 | Upstream base | `v1.7.0` (`21eba9a79aacee3542db5ca2e820c8414e36f26f`) |
 | Integration branch | `upgrade/iroh-v1.7.0` |
-| Tag | `aster-iroh-v1.7.1001-p1` (previous pin `aster-iroh-v1.7.1001`) |
-| Pinned commit | `74f41d088a07ede8b352c0581ef85487c5ae933e` |
+| Tag | `aster-iroh-v1.7.1001-p2` (previous pin `aster-iroh-v1.7.1001-p1`) |
+| Pinned commit | `e0ee9db02fa8ba3e88f681d518df744612b2ebd4` |
 | Crate version | 1.7.1001 |
 | Crates pinned from this fork | `iroh`, `iroh-base`, `iroh-relay` |
 | Crates published to the Aster registry | `iroh`, `iroh-base`, `iroh-dns`, `iroh-relay` |
 | Source repository | `https://forge.emrul.dev/Aster/iroh.git` |
 
-This fork depends on Noq 1.7.1002 (`7f499557a`, tag `aster-noq-v1.7.1002`) through row 3. Iroh 1.7 needs netwatch 0.20.3 and n0-watcher 1.0.1, like 1.6, so the bridges do not move.
+This fork depends on Noq 1.7.1003 (`71a6469cd`, tag `aster-noq-v1.7.1003`) through row 3. Iroh 1.7 needs netwatch 0.20.3 and n0-watcher 1.0.1, like 1.6, so the bridges do not move.
 
 Registry bridges (unmodified crates.io source republished to the Aster registry with only dependency metadata rewritten, so an alternate-registry build never pulls a second copy of iroh):
 
@@ -47,9 +47,9 @@ Bootstrap pin block for source-tree builds (consumers install a versioned Aster 
 
 ```toml
 [patch.crates-io]
-iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "74f41d088a07ede8b352c0581ef85487c5ae933e" }
-iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "74f41d088a07ede8b352c0581ef85487c5ae933e" }
-iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "74f41d088a07ede8b352c0581ef85487c5ae933e" }
+iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e0ee9db02fa8ba3e88f681d518df744612b2ebd4" }
+iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e0ee9db02fa8ba3e88f681d518df744612b2ebd4" }
+iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e0ee9db02fa8ba3e88f681d518df744612b2ebd4" }
 ```
 
 The workspace version spec is `iroh = "=1.7.1001"`; the exact-pin version must track the fork's crate version.
@@ -75,6 +75,7 @@ The 1.6 patches replayed on upstream v1.7.0, except `7b64c812d7` (row 33's X2551
 | `24b14364e6` | test(iroh): key exchange policy of peers and infrastructure |
 | `a07353c118` | chore: release iroh 1.7.1001 on noq 1.7.1001 |
 | `74f41d088a` | chore: re-pin on noq 1.7.1002 |
+| `e0ee9db02f` | chore: re-pin on noq 1.7.1003 |
 
 ### `upgrade/iroh-v1.6.0` stack (previous line)
 
@@ -151,7 +152,7 @@ Row numbers are stable patch ids shared across Aster's iroh-family forks (iroh, 
 
 | Id | Topic branch | What | Why / what in Aster depends on it | Commits (topic / upgrade) | Status | Conflict or porting notes |
 |---|---|---|---|---|---|---|
-| 3 | none recorded (original commit `7793d702a5`) | `[patch.crates-io]` entries in the root `Cargo.toml` for `noq`, `noq-udp` and `noq-proto`, pointing at the Aster noq fork (originally `https://github.com/aster-rpc/noq`, now `https://forge.emrul.dev/Aster/noq.git`) at an explicit rev; on 1.3.2 the manifests also required noq/noq-proto/noq-udp 1.3.2; upstream 1.4.0 itself requires noq 1.4.0, so row 3 is again only the patch block and lock. | iroh must build against the noq fork that contains `read_into` and `poll_driver` (noq fork rows 1 and 2) and, since 1.3.1/1.3.2, the `read_to_end` and stateless-reset fixes. | `7793d702a5` (original) / `0a70368262` (noq 1.3.0, Forgejo rev `67c13644…`), `1974e95825` (noq 1.3.1), `34136dc353` (noq 1.3.2, `-x` of `a9088cf6f8`) on `upgrade/iroh-v1.3.0`; `a95b697111` (noq 1.4.0; `Cargo.toml`, `Cargo.lock`), `41ec78b103` (noq 1.4.1, `aster-iroh-v1.4.0-p1`) and `91a92aa02b` (noq 1.4.2, `aster-iroh-v1.4.0-p2`) on `upgrade/iroh-v1.4.0`; `c31e1b7fcc` (noq 1.4.1) and `b0c53b8cae` (noq 1.4.2) on `upgrade/iroh-v1.4.1`; `9ba1447d2a` (noq 1.4.1001, with the 1.4.2002 release; its predecessor `34ad5b111e` named noq 1.4.3 and was superseded before tagging), `370b544341` (noq 1.4.1002, with the 1.4.2003 release); `b010df8a65` on `upgrade/iroh-v1.5.0` (noq 1.5.1001, `819373fa`; the patch block, versions and lock are all in the 1.5.1001 release commit, as `34ad5b111e` did on 1.4.x) | carried; carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low conflict risk. Keep until upstream noq contains equivalent APIs. Pin an explicit fork rev or tag, never a floating branch. On the 1.3.0 port upstream had appended `[workspace.metadata.cargo-semver-checks.lints]` where the old patch block lived; the new `[patch.crates-io]` follows it, both kept. Regenerate `Cargo.lock` with `cargo update -p noq -p noq-proto -p noq-udp` and check all three resolve from `git+https://forge.emrul.dev/Aster/noq.git?rev=…`. | On 1.5.0 the block names noq by git rev (`819373fafcd4a21aaf5a81352224218caa462b44`, tag `aster-noq-v1.5.1001`); the lock was refreshed with `cargo update -p noq -p noq-proto -p noq-udp` only, which moved the three crates from crates.io 1.5.0 to the git rev at 1.5.1001 (`patch.unused` 0 before and after the tests). Since 1.5.1003 (the 2026-12-03 ring-removal wave) the block named noq `1c5f80cf` (1.5.1002, tag `aster-noq-v1.5.1002`); since 1.7.1001-p1 it names `7f499557a` (1.7.1002, tag `aster-noq-v1.7.1002`). A stale lock silently ignores a higher-version patch, so check `grep -c patch.unused Cargo.lock` is 0.
+| 3 | none recorded (original commit `7793d702a5`) | `[patch.crates-io]` entries in the root `Cargo.toml` for `noq`, `noq-udp` and `noq-proto`, pointing at the Aster noq fork (originally `https://github.com/aster-rpc/noq`, now `https://forge.emrul.dev/Aster/noq.git`) at an explicit rev; on 1.3.2 the manifests also required noq/noq-proto/noq-udp 1.3.2; upstream 1.4.0 itself requires noq 1.4.0, so row 3 is again only the patch block and lock. | iroh must build against the noq fork that contains `read_into` and `poll_driver` (noq fork rows 1 and 2) and, since 1.3.1/1.3.2, the `read_to_end` and stateless-reset fixes. | `7793d702a5` (original) / `0a70368262` (noq 1.3.0, Forgejo rev `67c13644…`), `1974e95825` (noq 1.3.1), `34136dc353` (noq 1.3.2, `-x` of `a9088cf6f8`) on `upgrade/iroh-v1.3.0`; `a95b697111` (noq 1.4.0; `Cargo.toml`, `Cargo.lock`), `41ec78b103` (noq 1.4.1, `aster-iroh-v1.4.0-p1`) and `91a92aa02b` (noq 1.4.2, `aster-iroh-v1.4.0-p2`) on `upgrade/iroh-v1.4.0`; `c31e1b7fcc` (noq 1.4.1) and `b0c53b8cae` (noq 1.4.2) on `upgrade/iroh-v1.4.1`; `9ba1447d2a` (noq 1.4.1001, with the 1.4.2002 release; its predecessor `34ad5b111e` named noq 1.4.3 and was superseded before tagging), `370b544341` (noq 1.4.1002, with the 1.4.2003 release); `b010df8a65` on `upgrade/iroh-v1.5.0` (noq 1.5.1001, `819373fa`; the patch block, versions and lock are all in the 1.5.1001 release commit, as `34ad5b111e` did on 1.4.x) | carried; carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low conflict risk. Keep until upstream noq contains equivalent APIs. Pin an explicit fork rev or tag, never a floating branch. On the 1.3.0 port upstream had appended `[workspace.metadata.cargo-semver-checks.lints]` where the old patch block lived; the new `[patch.crates-io]` follows it, both kept. Regenerate `Cargo.lock` with `cargo update -p noq -p noq-proto -p noq-udp` and check all three resolve from `git+https://forge.emrul.dev/Aster/noq.git?rev=…`. | On 1.5.0 the block names noq by git rev (`819373fafcd4a21aaf5a81352224218caa462b44`, tag `aster-noq-v1.5.1001`); the lock was refreshed with `cargo update -p noq -p noq-proto -p noq-udp` only, which moved the three crates from crates.io 1.5.0 to the git rev at 1.5.1001 (`patch.unused` 0 before and after the tests). Since 1.5.1003 (the 2026-12-03 ring-removal wave) the block named noq `1c5f80cf` (1.5.1002, tag `aster-noq-v1.5.1002`); since 1.7.1001-p1 it named `7f499557a` (1.7.1002, tag `aster-noq-v1.7.1002`); since 1.7.1001-p2 it names `71a6469cd` (1.7.1003, tag `aster-noq-v1.7.1003`). A stale lock silently ignores a higher-version patch, so check `grep -c patch.unused Cargo.lock` is 0.
 | 4 | none recorded (original commit `a6c4e1a2fc`) | Re-exports `noq::poll_driver` as `iroh::poll_driver`. File: `iroh/src/lib.rs`. | Lets Aster FFI consumers reach the poll driver through the iroh dependency instead of importing noq directly. | `a6c4e1a2fc` (original) / `4eb058f729` on `upgrade/iroh-v1.4.0`, `11841e1bda` on `upgrade/iroh-v1.4.1` (`-x` of `b5afe1aa30`); on `upgrade/iroh-v1.5.0`: `55adb3be9` | carried; carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low conflict risk, usually one export line near `pub use endpoint::{Endpoint, RelayMode};`. Requires the noq `poll_driver` patch. |
 | 5 | `fix/windows-busy-loop` (based on `v1.0.0`) | `Transports::poll_recv` throttles the per-transport recv-error log: the first error, then 1 in 256 with a `count=` field, reset on any successful recv, via `should_log_recv_error` + `recv_error_log_tests`. File: `iroh/src/socket/transports.rs`. | Defence in depth against recv-error log floods. It was written for the Windows `WSAECONNRESET` busy-loop (root-caused and fixed upstream in noq 1.0.1) and keeps any future recv-error storm from flooding logs. | `022676dabb` / `f0d154aca9` (1.0.0 line), `4114c449c5` (`upgrade/iroh-v1.0.1`), `52e3ef017c` (`upgrade/iroh-v1.3.0`), `b4701c812e` (`upgrade/iroh-v1.4.0`), `670c4eaefc` (`upgrade/iroh-v1.4.1`); on `upgrade/iroh-v1.5.0`: `69a769250` | carried (partly absorbed upstream); carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low conflict risk. Check each upstream release for native throttling. iroh 1.0.3 (`9f951b216b`, "reduce warn logs") lowered the log from `warn!` to `debug!` but added no throttle, so a sticky error still logs on every poll at debug level. Since 1.3.0 the throttle logs at `debug!` with upstream's `transport = %$transport` field. The 1.3.0 port conflict and its resolution are in History. Test: `cargo test -p iroh --lib recv_error_log_tests`. |
 | 30 | `fix/new-connection-selected-path` (based on `1974e95825`, not on the upstream tag) | While any connection to a remote stayed open, `RemoteStateActor` sent a new connection's handshake datagrams only to the path selected for the older connection (`handle_msg_send_datagram`), skipped address lookup while a path was selected (`trigger_address_lookup`), and cleared `selected_path` only when the last connection closed (`handle_connection_close`). A remote killed without CONNECTION_CLOSE that came back with the same key on another relay or port stayed unreachable, even with the new address in the `EndpointAddr`. Now handshake datagrams go to the selected path first and then to every other known path; `ResolveRemote` starts lookup unless one is running; and `select_path` (now also run on every connection close) drops a selected path that no connection still has open. File: `iroh/src/socket/remote_map/remote_state.rs`. | Aster restart/reconnect (Aster repository, `docs/_internal/investigations/2026-10-15-restart-reconnect.md`, root cause 1): a peer restarted on a new port or relay is dialable at once instead of after 30–95 s or never. Loopback probe: new-port Docs recovery 0.4–0.8 s (was never, in 2 of 3 runs). | `26a476cee1` / `fc873f0b45`, released as 1.3.1 at `32d0a63fff`; `8b8ccc6359` (`-x` of `fc873f0b45`) on `upgrade/iroh-v1.4.0`, `acf846d454` on `upgrade/iroh-v1.4.1`; on `upgrade/iroh-v1.5.0`: `0baf11aff` | carried; carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | **Stand-in for upstream n0-computer/iroh#4600 (related #4050, #4531, PR #4435). Drop when a released iroh containing the upstream fix for #4600 is pinned; re-run the restart probe to confirm.** Cost: every `connect()` to an already-connected remote now starts an address lookup (pkarr/DNS) unless one is running. Low conflict risk outside `remote_state.rs`; upstream #4551 (1.4.0) changed `remote_state.rs` and merged cleanly beside it. flub's happy-eyeballs refinement (selected-path head start, cancel lookup on `AddConnection`) was deliberately left out. Tests: three loopback repros in `remote_state::tests` (new relay, new port, new port via lookup) fail before and pass after; ablations show each of the three changes is needed. |
@@ -280,7 +281,15 @@ Before the current branch model, fork `main` mirrored upstream `main` and was re
 
 ## History
 
-### 1.7.1001-p1: re-pin onto noq 1.7.1002 (2026-12-14), current
+### 1.7.1001-p2: re-pin onto noq 1.7.1003 (2026-12-15), current
+
+| Upstream base | Tag | Pinned commit | Branch |
+|---|---|---|---|
+| `v1.7.0` (`21eba9a79a`) | `aster-iroh-v1.7.1001-p2` | `e0ee9db02fa8ba3e88f681d518df744612b2ebd4` | `upgrade/iroh-v1.7.0` |
+
+- **p2** (`e0ee9db02f`): re-pin only, to noq 1.7.1003 (`71a6469cd`, rows `bbr3-renew-app-limited-marker` and `bbr3-ack-sampling`: BBRv3 renews the application-limited marker after an ACK and updates its model once per complete ACK sample). Only the `[patch.crates-io]` noq revs and the lock change; no iroh source change. `cargo test --locked -p iroh --all-features --lib -- --test-threads=1`: `cargo test --locked -p iroh --all-features --lib -- --test-threads=1`: 170 passed, 0 failed, 1 ignored. The satellites and Salvo re-pin in the same wave.
+
+### 1.7.1001-p1: re-pin onto noq 1.7.1002 (2026-12-14), superseded by p2
 
 | Upstream base | Tag | Pinned commit | Branch |
 |---|---|---|---|

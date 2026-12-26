@@ -42,6 +42,7 @@
 //! ```
 use std::{
     collections::HashMap,
+    fmt,
     future::Future,
     pin::Pin,
     sync::{Arc, Mutex},
@@ -57,8 +58,12 @@ use tracing::{Instrument, debug, error, field::Empty, info_span, trace, warn};
 
 use crate::{
     Endpoint,
-    endpoint::{Accepting, Connection, RemoteEndpointIdError, quic},
+    endpoint::{Accepting, Connection, IncomingAddr, RemoteEndpointIdError, quic},
 };
+
+mod refusals;
+
+use refusals::{Refusal, Refusals};
 
 /// The built router.
 ///
@@ -518,6 +523,7 @@ impl RouterBuilder {
             .collect::<Vec<_>>();
 
         let protocols = Arc::new(self.protocols);
+        let refusals = Arc::new(Refusals::default());
         let incoming_filter = self.incoming_filter;
         self.endpoint.set_alpns(alpns);
 
@@ -596,10 +602,11 @@ impl RouterBuilder {
                         }
 
                         let protocols = protocols.clone();
+                        let refusals = refusals.clone();
                         let token = handler_cancel_token.child_token();
                         let span = info_span!("router.accept", me=%endpoint.id().fmt_short(), remote=Empty, alpn=Empty);
                         join_set.spawn(async move {
-                            token.run_until_cancelled(handle_connection(incoming, protocols)).await
+                            token.run_until_cancelled(handle_connection(incoming, protocols, &refusals)).await
                         }.instrument(span));
                     },
                 }
@@ -633,25 +640,67 @@ impl RouterBuilder {
     }
 }
 
-async fn handle_connection(incoming: crate::endpoint::Incoming, protocols: Arc<ProtocolMap>) {
+/// Logs a refused connection, unless there were too many like it.
+fn log_refusal(
+    refusals: &Refusals,
+    refusal: Refusal,
+    remote: &IncomingAddr,
+    what: fmt::Arguments<'_>,
+) {
+    let Some(counts) = refusals.count(refusal, remote) else {
+        return;
+    };
+    let (addr, claimed_id) = match remote {
+        IncomingAddr::Ip(addr) => (addr.to_string(), None),
+        IncomingAddr::Relay { url, endpoint_id } => (url.to_string(), Some(endpoint_id)),
+        IncomingAddr::Custom(addr) => (format!("{addr:?}"), None),
+    };
+    warn!(
+        from = %addr,
+        // Said by the relay and not proven.
+        claimed_id = claimed_id.map(tracing::field::display),
+        unlogged = counts.unlogged,
+        total = counts.total,
+        "{what}"
+    );
+}
+
+async fn handle_connection(
+    incoming: crate::endpoint::Incoming,
+    protocols: Arc<ProtocolMap>,
+    refusals: &Refusals,
+) {
+    let remote = incoming.remote_addr();
+    let refused = |refusal, what: fmt::Arguments<'_>| {
+        log_refusal(refusals, refusal, &remote, what);
+    };
     let mut accepting = match incoming.accept() {
         Ok(conn) => conn,
         Err(err) => {
-            warn!("Ignoring connection: accepting failed: {err:#}");
+            refused(
+                Refusal::Accepting,
+                format_args!("Ignoring connection: accepting failed: {err:#}"),
+            );
             return;
         }
     };
     let alpn = match accepting.alpn().await {
         Ok(alpn) => alpn,
         Err(err) => {
-            warn!("Ignoring connection: invalid handshake: {err:#}");
+            refused(
+                Refusal::Handshake,
+                format_args!("Ignoring connection: invalid handshake: {err:#}"),
+            );
             return;
         }
     };
     tracing::Span::current().record("alpn", String::from_utf8_lossy(&alpn).to_string());
 
     let Some(handler) = protocols.get(&alpn) else {
-        warn!("Ignoring connection: unsupported ALPN protocol");
+        refused(
+            Refusal::Alpn,
+            format_args!("Ignoring connection: unsupported ALPN protocol"),
+        );
         return;
     };
     match handler.on_accepting(accepting).await {
@@ -666,7 +715,10 @@ async fn handle_connection(incoming: crate::endpoint::Incoming, protocols: Arc<P
             }
         }
         Err(err) => {
-            warn!("Accepting incoming connection ended with error: {err}");
+            refused(
+                Refusal::Handler,
+                format_args!("Accepting incoming connection ended with error: {err}"),
+            );
         }
     }
 }
@@ -764,6 +816,36 @@ mod tests {
         r1.shutdown().await.anyerr()?;
         e2.close().await;
 
+        Ok(())
+    }
+
+    #[tokio::test]
+    #[traced_test]
+    async fn test_refused_connections_are_logged_with_their_origin_and_not_each() -> Result {
+        let endpoint = Endpoint::bind(presets::Minimal).await?;
+        let router = Router::builder(endpoint).accept(ECHO_ALPN, Echo).spawn();
+        let addr = router.endpoint().addr();
+        let client = Endpoint::bind(presets::Minimal).await?;
+        for _ in 0..5 {
+            assert!(client.connect(addr.clone(), b"/not/served").await.is_err());
+        }
+        assert!(client.connect(addr.clone(), ECHO_ALPN).await.is_ok());
+        // Every refusal was handled once the router has stopped.
+        router.shutdown().await.anyerr()?;
+        client.close().await;
+
+        logs_assert(|lines: &[&str]| {
+            let refused: Vec<_> = lines
+                .iter()
+                .filter(|line| line.contains("Ignoring connection"))
+                .collect();
+            let addressed = refused.iter().all(|line| line.contains("from="));
+            // One for each address of the client that the packets came from.
+            match refused.len() {
+                1..=2 if addressed => Ok(()),
+                _ => Err(format!("{refused:#?}")),
+            }
+        });
         Ok(())
     }
 

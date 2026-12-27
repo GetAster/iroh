@@ -25,9 +25,9 @@ Historical and current tag schemes in this repository:
 |---|---|
 | Upstream base | `v1.7.0` (`21eba9a79aacee3542db5ca2e820c8414e36f26f`) |
 | Integration branch | `upgrade/iroh-v1.7.0` |
-| Tag | `aster-iroh-v1.7.1001-p2` (previous pin `aster-iroh-v1.7.1001-p1`) |
-| Pinned commit | `e0ee9db02fa8ba3e88f681d518df744612b2ebd4` |
-| Crate version | 1.7.1001 |
+| Tag | `aster-iroh-v1.7.1002` (previous pin `aster-iroh-v1.7.1001-p2`) |
+| Pinned commit | `c4173831ce45b1d0d15a9ce4d87108f3e7b69628` |
+| Crate version | 1.7.1002 |
 | Crates pinned from this fork | `iroh`, `iroh-base`, `iroh-relay` |
 | Crates published to the Aster registry | `iroh`, `iroh-base`, `iroh-dns`, `iroh-relay` |
 | Source repository | `https://forge.emrul.dev/Aster/iroh.git` |
@@ -47,12 +47,12 @@ Bootstrap pin block for source-tree builds (consumers install a versioned Aster 
 
 ```toml
 [patch.crates-io]
-iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e0ee9db02fa8ba3e88f681d518df744612b2ebd4" }
-iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e0ee9db02fa8ba3e88f681d518df744612b2ebd4" }
-iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "e0ee9db02fa8ba3e88f681d518df744612b2ebd4" }
+iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "c4173831ce45b1d0d15a9ce4d87108f3e7b69628" }
+iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "c4173831ce45b1d0d15a9ce4d87108f3e7b69628" }
+iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "c4173831ce45b1d0d15a9ce4d87108f3e7b69628" }
 ```
 
-The workspace version spec is `iroh = "=1.7.1001"`; the exact-pin version must track the fork's crate version.
+The workspace version spec is `iroh = "=1.7.1002"`; the exact-pin version must track the fork's crate version.
 
 ### `upgrade/iroh-v1.7.0` stack
 
@@ -76,6 +76,8 @@ The 1.6 patches replayed on upstream v1.7.0, except `7b64c812d7` (row 33's X2551
 | `a07353c118` | chore: release iroh 1.7.1001 on noq 1.7.1001 |
 | `74f41d088a` | chore: re-pin on noq 1.7.1002 |
 | `e0ee9db02f` | chore: re-pin on noq 1.7.1003 |
+| `ad37161422` | feat(iroh): log where refused connections come from, a bounded number of times |
+| `c4173831ce` | chore: release iroh 1.7.1002 |
 
 ### `upgrade/iroh-v1.6.0` stack (previous line)
 
@@ -162,6 +164,7 @@ Row numbers are stable patch ids shared across Aster's iroh-family forks (iroh, 
 | 36 | `feat/pq-key-exchange` (same topic as row 35) | `presets::Minimal` sets the peer provider to `pq_only_provider()` and the infrastructure provider to `pq_preferred_provider()`. New `EndpointBuilder::infrastructure_crypto_provider` feeds the one `ClientConfig` shared by the DNS resolver, relay actor, QAD, net report and pkarr clients; unset, it follows the peer provider. With only `tls-ring` the presets cannot satisfy the peer policy, so bind fails with `BindError::PostQuantumUnavailable`; an explicit `crypto_provider` after a preset clears that. New `Connection::negotiated_key_exchange_group()` reports the group a handshake used. Tests (`iroh/src/endpoint/key_exchange_tests.rs`, `90092cd2a3`): default peers negotiate `X25519MLKEM768`; an X25519-first and a `SECP256R1MLKEM768`-first client reach it through a HelloRetryRequest; a classical-only peer is refused with a `handshake_failure` alert in both directions; infrastructure falls back to X25519 against an X25519-only relay, while a pq-only infrastructure provider is refused. Files: `iroh/src/endpoint.rs`, `iroh/src/endpoint/connection.rs`, `iroh/src/endpoint/presets.rs`, `iroh/src/socket.rs`, `iroh/src/test_utils.rs`, `iroh/bench/src/noq.rs`, `iroh/examples/pq-only-key-exchange.rs`. | Aster's `AsterConfig` key exchange policies (peers and infrastructure) set these providers; Salvo's `KeyExchangePolicy` is the HTTP counterpart. | `a7babd6c08`, `90092cd2a3` / same commits on `upgrade/iroh-v1.6.0`, released as 1.6.1002 at `5cef492d14` | carried (1.6.1002, `aster-iroh-v1.6.1002`) | Public API additions only, plus a behaviour change: a ring-only build no longer binds through the presets. Depends on row 35. On 1.7.0 (`d6b06aea77`): the presets give the pq-only peer provider and the pq-preferred infrastructure provider whenever `tls-aws-lc-rs` or `tls-ring-ml-kem` is enabled; only plain `tls-ring` binds with `BindError::PostQuantumUnavailable`. Upstream's `crypto_provider` doc example (restrict every connection to the hybrid) is not carried: with the separate infrastructure provider it would not restrict relays. Tests: `24b14364e6`. |
 | 44 | `fix/net-report-v6-grace` (based on `v1.4.0`) | QAD (`spawn_qad_probes`) returned only once at least one IPv6 probe had finished, if any were started, and HTTPS probe results are read only after it returns. On a host whose IPv6 routes drop UDP (macOS VPN `utun` tunnels: HTTPS over IPv6 works, UDP to relay port 7842 does not), every IPv6 probe ran out `PROBES_TIMEOUT` (3 s), so the first report, and with it the home relay, came 3 s after bind. Now, once IPv4 has `enough_relays` reports, IPv6 has `QAD_V6_GRACE` (250 ms from the first IPv4 report); and when IPv6 QAD produced no report, `have_enough_reports` judges the report as IPv4-only instead of waiting for an HTTPS probe to every relay. A later report probes IPv6 again. Files: `iroh/src/net_report.rs`, `iroh/src/net_report/defaults.rs`. | Aster waits for `Endpoint::online()` at node start (`build_node_endpoint`), so every node start on such a host took 3.1 s (ax cold broker, 2026-10-25). Measured on that host, default relays: `bind` → `online()` 3.08–3.10 s → 0.47–0.49 s. Test `net_report::tests::ipv6_udp_blackhole_does_not_hold_the_report` (IPv6 to a UDP socket that never answers, HTTPS to a silent TCP listener): 3.00 s before, 0.26 s after; it fails with either half of the fix removed. | `afd7ef6446` / `68b684ea36` on `upgrade/iroh-v1.4.1`, released as 1.4.2001 at `0739c25975`; on `upgrade/iroh-v1.5.0`: `37a1be726` | carried; carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | **Stand-in for upstream n0-computer/iroh#4049** ("server startup time dominated by timeouts from QADv6", macOS with a ULA-only IPv6 address; open, no linked PR as of 2026-10-25). Drop when a released iroh fixes it. Draft PR #4400 (streaming net report) rewrites this area without targeting it; related #4077 (raise the 3 s probe timeout, which would lengthen this stall without the patch) and #3971 (HTTPS results dropped by `have_enough_reports`). Self-contained in `Client::get_report` and `spawn_qad_probes`; check upstream for any change to the QAD early-abort condition or `have_enough_reports`. Test: `cargo test -p iroh --lib net_report::tests::ipv6_udp_blackhole`. |
 | 46 | `fix/select-path-by-min-rtt` (based on `0739c25975`, the 1.4.2001 release) | `BiasedRttPathSelector` and `check_connections` compare each path's minimum RTT (`PathStats::min_rtt`) instead of its smoothed RTT. Files: `iroh/src/socket/biased_rtt_path_selector.rs`, `iroh/src/socket/remote_map/remote_state.rs`. | The smoothed RTT of the selected path includes its own bulk-transfer queue, so a freshly validated sibling path with an idle queue looked faster and the selector switched paths in the middle of a transfer. Lima, two equal links: the old build switched mid-transfer in 2 of 3 trials, the new build in 0 of 3. Requires noq fork row `path-stats-min-rtt` (noq 1.4.1001, formerly 1.4.3). | `26337cd65c` / `6e08c6b200` on `upgrade/iroh-v1.4.1`, released as 1.4.2002 at `9ba1447d2a`; on `upgrade/iroh-v1.5.0`: `0c0f956dc` | carried (1.4.2002, `aster-iroh-v1.4.2002` once tagged); carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low to medium conflict risk in the path selector and the `check_connections` comparison in `remote_state.rs`. Port after row 3 so noq exposes `PathStats::min_rtt`. Drop when a released iroh selects paths by a queue-independent RTT. |
+| 47 | `fix/refused-connection-log` (based on `e0ee9db02f`, 1.7.1001-p2) | The router logs a refused incoming connection with its source: `from` (address, or relay URL), `claimed_id` (what the relay says, not proven), `unlogged` and `total`. For each reason (accepting, handshake, ALPN, handler) a remote is logged once in a window and only a bounded number of remotes; the rest is counted. A remote's port does not make it another one. Files: `iroh/src/protocol.rs`, `iroh/src/protocol/refusals.rs`. | One peer that kept dialing wrote a warning for each attempt and did not say where it came from. The reason is in the message only, not in a field. | None | New in 1.7.1002 | Low conflict risk: a call at each refusal in `handle_connection`, and a file of its own. Drop when a released iroh bounds these warnings and names the remote. |
 | `route-match-ignores-local` | `fix/route-match-ignores-local` (based on `v1.4.1`) | `apply_selected_path` forced the exact four-tuple (local address included) onto every connection. A connection dialled after a VPN switch opened the selected tuple, saw noq migrate it, closed it as redundant and reopened it in a loop. Now IP paths match on remote address when opening, keeping and marking the selected path, and only the kept path is `Available`. File: `iroh/src/socket/remote_map/remote_state.rs`. | On macOS a VPN that takes the routes (0.0.0.0/1 and 128.0.0.0/1) over Wi-Fi makes the kernel send from the tunnel address whatever source noq pins; new connections opened and closed a path thousands of times a second (about 2,600 paths opened in 10 s before; 1 after). Tests: patchbay `vpn_routes_over_wifi_{client,server}_{dials,accepts}`; the `accepts` variants also need noq fork row `handshake-local-address` (noq 1.4.1002). | `303f6f1aa8` / `456ceb374e` on `upgrade/iroh-v1.4.1`, released as 1.4.2003 at `370b544341`; on `upgrade/iroh-v1.5.0`: `54ffc7df7` | carried (1.4.2003, `aster-iroh-v1.4.2003` once tagged); carried onto `upgrade/iroh-v1.5.0` (1.5.1001, `aster-iroh-v1.5.1001`) | Low to medium conflict risk in `remote_state.rs`, near row 30 and row 46. Validation: `cargo test -p iroh --all-features --lib -- --test-threads=1`: 144 passed, 1 ignored; patchbay suite (Linux userns): 67 passed, 11 ignored (upstream-ignored), 0 failed. |
 | `relay-requirement` | `fix/iroh-relay-requirement` (based on `v1.5.0`) | iroh's `iroh-relay` requirement (normal and dev) and iroh-bench's `iroh` requirement name the version the workspace ships instead of upstream's stale `1.4.2`. File: `iroh/Cargo.toml`, `iroh/bench/Cargo.toml`. | Upstream iroh 1.5.0 declares `iroh-relay ^1.4.2` but uses `iroh_relay::http::RELAY_PROBE_RELATIVE_PATH` (`net_report/reportgen.rs`), which only iroh-relay 1.5 has. A consumer whose lock held iroh-relay 1.4.2003 kept it through `cargo update -p aster` (portal-sync and portal_desktop, 2026-11-24) and iroh failed to compile: `E0432 unresolved import iroh_relay::http::RELAY_PROBE_RELATIVE_PATH`, reproduced from the registry with iroh =1.5.1001 and iroh-relay =1.4.2003. | `e80efbef3f` / `22c711d9c7` on `upgrade/iroh-v1.5.0`, released as 1.5.1002 at `b0fac795ec` | Dropped on v1.6.0 as absorbed by upstream `9432590936`. | Upstream v1.6.0 sets matching sibling minimums for both iroh-relay edges and the benchmark's iroh edge. Continue checking sibling requirements when re-versioning the workspace. |
 
@@ -281,7 +284,15 @@ Before the current branch model, fork `main` mirrored upstream `main` and was re
 
 ## History
 
-### 1.7.1001-p2: re-pin onto noq 1.7.1003 (2026-12-15), current
+### 1.7.1002 (2026-12-26), current
+
+| Upstream base | Tag | Pinned commit | Branch |
+|---|---|---|---|
+| `v1.7.0` (`21eba9a79a`) | `aster-iroh-v1.7.1002` | `c4173831ce45b1d0d15a9ce4d87108f3e7b69628` | `upgrade/iroh-v1.7.0` |
+
+- Adds row 47 (`fix/refused-connection-log`). Noq stays at 1.7.1003. Consumer trial: Aster 0.4.0, whose release build passed in full on this commit.
+
+### 1.7.1001-p2: re-pin onto noq 1.7.1003 (2026-12-15), superseded by 1.7.1002
 
 | Upstream base | Tag | Pinned commit | Branch |
 |---|---|---|---|

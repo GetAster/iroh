@@ -25,14 +25,14 @@ Historical and current tag schemes in this repository:
 |---|---|
 | Upstream base | `v1.7.0` (`21eba9a79aacee3542db5ca2e820c8414e36f26f`) |
 | Integration branch | `upgrade/iroh-v1.7.0` |
-| Tag | `aster-iroh-v1.7.1002` (previous pin `aster-iroh-v1.7.1001-p2`) |
-| Pinned commit | `c4173831ce45b1d0d15a9ce4d87108f3e7b69628` |
+| Tag | `aster-iroh-v1.7.1002-p1` (previous pin `aster-iroh-v1.7.1002`) |
+| Pinned commit | `1f965b7fefca4ae03bc07182653d50599cfc3b39` |
 | Crate version | 1.7.1002 |
 | Crates pinned from this fork | `iroh`, `iroh-base`, `iroh-relay` |
 | Crates published to the Aster registry | `iroh`, `iroh-base`, `iroh-dns`, `iroh-relay` |
 | Source repository | `https://forge.emrul.dev/Aster/iroh.git` |
 
-This fork depends on Noq 1.7.1003 (`71a6469cd`, tag `aster-noq-v1.7.1003`) through row 3. Iroh 1.7 needs netwatch 0.20.3 and n0-watcher 1.0.1, like 1.6, so the bridges do not move.
+This fork depends on Noq 1.7.1004 (`cc9635298`, tag `aster-noq-v1.7.1004`) through row 3. Iroh 1.7 needs netwatch 0.20.3 and n0-watcher 1.0.1, like 1.6, so the bridges do not move.
 
 Registry bridges (unmodified crates.io source republished to the Aster registry with only dependency metadata rewritten, so an alternate-registry build never pulls a second copy of iroh):
 
@@ -47,9 +47,9 @@ Bootstrap pin block for source-tree builds (consumers install a versioned Aster 
 
 ```toml
 [patch.crates-io]
-iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "c4173831ce45b1d0d15a9ce4d87108f3e7b69628" }
-iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "c4173831ce45b1d0d15a9ce4d87108f3e7b69628" }
-iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "c4173831ce45b1d0d15a9ce4d87108f3e7b69628" }
+iroh       = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "1f965b7fefca4ae03bc07182653d50599cfc3b39" }
+iroh-base  = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "1f965b7fefca4ae03bc07182653d50599cfc3b39" }
+iroh-relay = { git = "https://forge.emrul.dev/Aster/iroh.git", rev = "1f965b7fefca4ae03bc07182653d50599cfc3b39" }
 ```
 
 The workspace version spec is `iroh = "=1.7.1002"`; the exact-pin version must track the fork's crate version.
@@ -78,6 +78,7 @@ The 1.6 patches replayed on upstream v1.7.0, except `7b64c812d7` (row 33's X2551
 | `e0ee9db02f` | chore: re-pin on noq 1.7.1003 |
 | `ad37161422` | feat(iroh): log where refused connections come from, a bounded number of times |
 | `c4173831ce` | chore: release iroh 1.7.1002 |
+| `1f965b7fef` | chore: re-pin on noq 1.7.1004 |
 
 ### `upgrade/iroh-v1.6.0` stack (previous line)
 
@@ -284,7 +285,15 @@ Before the current branch model, fork `main` mirrored upstream `main` and was re
 
 ## History
 
-### 1.7.1002 (2026-12-26), current
+### 1.7.1002-p1: re-pin onto noq 1.7.1004 (2027-01-01), current
+
+| Upstream base | Tag | Pinned commit | Branch |
+|---|---|---|---|
+| `v1.7.0` (`21eba9a79a`) | `aster-iroh-v1.7.1002-p1` | `1f965b7fefca4ae03bc07182653d50599cfc3b39` | `upgrade/iroh-v1.7.0` |
+
+- **p1** (`1f965b7fef`): re-pin only, to noq 1.7.1004 (`cc9635298`, rows `bbr3-probe-rtt-app-limited` and `stream-window-growth`). Only the `[patch.crates-io]` noq revs and the lock change; no iroh source change. `cargo test --locked -p iroh --all-features --lib -- --test-threads=1`: 175 passed, 0 failed, 1 ignored. Consumer trial: Aster's CI passed on Linux, macOS and Windows with this commit. iroh-util, iroh-gossip, iroh-blobs and iroh-docs re-pin in the same wave.
+
+### 1.7.1002 (2026-12-26), superseded by p1
 
 | Upstream base | Tag | Pinned commit | Branch |
 |---|---|---|---|
